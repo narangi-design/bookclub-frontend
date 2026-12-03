@@ -220,13 +220,20 @@ export default function SurveyPage() {
       )}
 
       {(meta.is_closed || unresolvedTiebreaks.length > 0) && response !== undefined && (
-        <SurveyReadOnly candidates={candidates} authorById={authorById} response={response} />
-      )}
+        <>
+          <SurveyReadOnly candidates={candidates} authorById={authorById} response={response} />
 
-      {resultsReady && (
-        <p className="survey-results-link">
-          <Link to="/survey/results">Смотреть итоги →</Link>
-        </p>
+          {resultsReady && (
+            <p className="survey-results-link">
+              <Link to="/survey/results" className="survey-submit">Смотреть итоги →</Link>
+            </p>
+          )}
+
+          <section className="section">
+            <h2 className="section-title">Все книги {meta.year} года</h2>
+            <BookMultiSelect books={candidates} selectedIds={[]} onChange={() => {}} authorById={authorById} disabled />
+          </section>
+        </>
       )}
     </div>
   )

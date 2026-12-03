@@ -57,6 +57,7 @@
 }
 
 .survey-submit {
+  display: inline-block;
   padding: var(--sp-3) var(--sp-6);
   background: var(--color-accent);
   color: var(--color-surface);
