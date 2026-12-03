@@ -67,6 +67,8 @@ React Router v7, routes declared in [App.tsx](src/App.tsx). `@/` is aliased to `
 
 CSS Modules (`.scss` via `sass`, scoped per component) — no global utility classes. Each component owns its own stylesheet next to it.
 
+Headings follow one scale on every page, defined once in [index.scss](src/index.scss) (`--heading-1/2/3` and their `-sm` phone sizes): `.page-title` (h1, 32px), `.section-title` (h2, 24px — any section, including ones inside cards like «Антикнига года»), `.subsection-title` (h3, 20px — only under an h2 that groups several sections, e.g. «Твои ответы»). Sections are 48px apart (32px on phones); a block that ends a section without being a `.section` (a stats row, a charts grid) uses the same margin. Don't give a heading its own font-size — pick the level; the award pages only add the gold bead before h2/h3 (`.award-decor`) and the festive hero title.
+
 ### `gen_authors.cjs`
 
 A standalone one-off Node script (not part of the app build) for normalizing author-name variants in the source data — a large `CANONICAL` lookup table mapping raw/alternate spellings to a canonical "Имя Фамилия" form. Not imported by the frontend; run manually with `node gen_authors.cjs` if regenerating author data.

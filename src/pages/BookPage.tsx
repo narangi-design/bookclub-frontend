@@ -115,7 +115,7 @@ export default function BookPage() {
 
       {history.length > 0 && (
         <div className="bp-history">
-          <h2 className="bp-history-title">История</h2>
+          <h2 className="section-title">История</h2>
           <BookTimeline
             events={history}
             bookById={bookById}
@@ -128,7 +128,7 @@ export default function BookPage() {
 
       {book.annotation && (
         <div className="bp-annotation">
-          <h2 className="bp-annotation-title">Аннотация</h2>
+          <h2 className="section-title">Аннотация</h2>
           <p className="bp-annotation-text">{book.annotation}</p>
         </div>
       )}

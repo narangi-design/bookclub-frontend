@@ -40,9 +40,14 @@
 }
 
 .up-name {
-  font-size: var(--text-2xl);
+  font-size: var(--heading-1-sm);
+  line-height: 1.15;
   font-weight: 700;
   margin: 0;
+
+  @media (min-width: 640px) {
+    font-size: var(--heading-1);
+  }
 }
 
 .up-stats {

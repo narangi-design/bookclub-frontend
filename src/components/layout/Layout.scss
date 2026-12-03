@@ -23,12 +23,18 @@
 }
 
 .brand {
+  display: block;
   padding: 0 var(--sp-5) var(--sp-5);
+  text-decoration: none;
   font-family: var(--font-display);
   font-size: var(--text-base);
   font-weight: 700;
   color: var(--color-accent);
   letter-spacing: 0.02em;
+
+  &:hover {
+    color: var(--ultra-dark-wine);
+  }
 }
 
 .nav {

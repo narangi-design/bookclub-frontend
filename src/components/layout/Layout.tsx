@@ -11,6 +11,7 @@ const navItems = [
   { to: '/members', label: 'Участники' },
   { to: '/stats', label: 'Всякая стата' },
   { to: '/polls', label: 'Голосования' },
+  { to: '/awards', label: 'Премии' },
   { to: '/recommendations', label: 'Рекомендации' },
 ]
 
@@ -24,6 +25,7 @@ const bottomDrawerItems = [
   { to: '/members', label: 'Участники' },
   { to: '/stats', label: 'Всякая стата' },
   { to: '/polls', label: 'Голосования' },
+  { to: '/awards', label: 'Премии' },
   { to: '/recommendations', label: 'Рекомендации' },
 ]
 
@@ -41,7 +43,7 @@ export default function Layout() {
   return (
     <div className="shell">
       <aside className="navigation">
-        <div className="brand">Книжный клуб</div>
+        <Link to="/" className="brand">Книжный клуб</Link>
         <nav className="nav">
           {navItems.map(({ to, label }) => (
             <NavLink

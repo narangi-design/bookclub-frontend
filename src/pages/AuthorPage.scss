@@ -17,9 +17,14 @@
 }
 
 .ap-name {
-  font-size: var(--text-3xl);
+  font-size: var(--heading-1-sm);
+  line-height: 1.15;
   font-weight: 700;
   margin: 0 0 var(--sp-5);
+
+  @media (min-width: 640px) {
+    font-size: var(--heading-1);
+  }
 }
 
 .ap-stats {
