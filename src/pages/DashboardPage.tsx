@@ -1,6 +1,7 @@
 import './DashboardPage.scss'
+import { Link } from 'react-router-dom'
 import { useBooks, useMembers, useAwardVotes, useAwardEvents, useAuthors, useMemberVisibility, usePageTitle } from '@/hooks'
-import { memberName } from '@/utils'
+import { memberName, plural } from '@/utils'
 import AwardCard from '@/components/dashboard/AwardCard'
 import CurrentBook from '@/components/dashboard/CurrentBook'
 import StatNumberCard from '@/components/layout/StatNumberCard'
@@ -34,18 +35,18 @@ export default function DashboardPage() {
     .sort((a, b) => (b.elected_at ?? '').localeCompare(a.elected_at ?? ''))
     .slice(0, 6)
 
-  const awardYears = [...new Set([...awardVotes.map(v => v.year), ...awardEvents.map(e => e.year)])]
-    .sort((a, b) => b - a)
+  // Only the latest "Книга года" here; all years are on /awards
+  const latestAwardYear = awardVotes.length > 0 ? Math.max(...awardVotes.map(v => v.year)) : null
 
   return (
     <div className="page">
       <h1 className="page-title">Привет, мы книжный клуб!</h1>
 
       <div className="stats-row">
-        <StatNumberCard value={books.length}       label="Книг в списке"       href="/books"                  />
+        <StatNumberCard value={books.length}       label={plural(books.length, ['Книга в списке', 'Книги в списке', 'Книг в списке'])}       href="/books"                  />
         <StatNumberCard value={readBooks.length}   label="Прочитано"           href="/books?status=read"      />
         <StatNumberCard value={toReadBooks.length} label="Предстоит прочитать" href="/books?status=to_read"   />
-        <StatNumberCard value={members.length}     label="Активных участников" href="/members" blur={memberVisibility === 'blur'} />
+        <StatNumberCard value={members.length}     label={memberVisibility === 'blur' ? 'Активных участников' : plural(members.length, ['Активный участник', 'Активных участника', 'Активных участников'])} href="/members" blur={memberVisibility === 'blur'} />
       </div>
 
       {currentBook && (
@@ -74,22 +75,23 @@ export default function DashboardPage() {
         </section>
       )}
 
-      <section className="section">
-        <h2 className="section-title">Премии книжного клуба</h2>
-        <div className="awards-grid">
-          {awardYears.map(year => (
-            <AwardCard
-              key={year}
-              year={year}
-              votes={awardVotes.filter(v => v.year === year)}
-              books={books}
-              authorById={authorById}
-              memberById={memberById}
-              totalVoters={awardEvents.find(e => e.year === year)?.total_voters ?? null}
-            />
-          ))}
-        </div>
-      </section>
+      {latestAwardYear != null && (
+        <section className="section">
+          <div className="award-section-head">
+            <h2 className="section-title award-section-title">
+              Книга года
+            </h2>
+            <Link to="/awards" className="award-section-link">Все премии →</Link>
+          </div>
+          <AwardCard
+            year={latestAwardYear}
+            votes={awardVotes.filter(v => v.year === latestAwardYear)}
+            books={books}
+            authorById={authorById}
+            totalVoters={awardEvents.find(e => e.year === latestAwardYear)?.total_voters ?? null}
+          />
+        </section>
+      )}
     </div>
   )
 }

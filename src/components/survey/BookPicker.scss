@@ -42,6 +42,13 @@
   }
 }
 
+// Wrappers the award pages use for their engraved-plaque card (see
+// AwardDecor.scss); transparent to layout everywhere else
+.book-picker-frame,
+.book-picker-card {
+  display: contents;
+}
+
 // Cover fills the card edge-to-edge (both the real <img> and the
 // initials placeholder) instead of CoverImage's usual small fixed-rem size.
 .book-picker-cover {
@@ -100,6 +107,8 @@
 }
 
 .book-picker-author {
+  // block, so its own line-height applies when a name wraps (an inline span takes the parent's)
+  display: block;
   margin-top: var(--sp-1);
   font-size: var(--text-xs);
   line-height: 1.2;

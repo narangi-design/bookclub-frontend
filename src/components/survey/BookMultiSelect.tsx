@@ -40,15 +40,21 @@ export default function BookMultiSelect({ books, selectedIds, onChange, authorBy
             onClick={() => toggle(book.id)}
             aria-pressed={selected}
           >
-            <span className="book-picker-cover">
-              {!disabled && <span className="book-picker-mark">{selected ? '✓' : ''}</span>}
-              <CoverImage coverSize="default" coverUrl={book.cover_url} title={book.title} />
-            </span>
-            <span className="book-picker-info">
-              <span className="book-picker-title">{book.title}</span>
-              {book.author_id != null && authorById?.[book.author_id] && (
-                <span className="book-picker-author">{authorById[book.author_id]}</span>
-              )}
+            {/* the mark sits outside the clipped frame so the award pages can put it on the card's top edge */}
+            {!disabled && <span className="book-picker-mark">{selected ? '✓' : ''}</span>}
+            {/* frame + card: no-ops by default (display: contents), the award pages' engraved-plaque look styles them */}
+            <span className="book-picker-frame">
+              <span className="book-picker-card">
+                <span className="book-picker-cover">
+                  <CoverImage coverSize="default" coverUrl={book.cover_url} title={book.title} />
+                </span>
+                <span className="book-picker-info">
+                  <span className="book-picker-title">{book.title}</span>
+                  {book.author_id != null && authorById?.[book.author_id] && (
+                    <span className="book-picker-author">{authorById[book.author_id]}</span>
+                  )}
+                </span>
+              </span>
             </span>
           </button>
         )

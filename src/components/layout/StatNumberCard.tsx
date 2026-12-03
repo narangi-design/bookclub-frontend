@@ -2,7 +2,7 @@ import './StatNumberCard.scss'
 import { Link } from 'react-router-dom'
 
 interface StatNumberCardProps {
-  value: number
+  value: number | string
   label: string
   blur?: boolean
   href?: string

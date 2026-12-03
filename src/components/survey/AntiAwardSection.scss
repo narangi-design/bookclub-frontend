@@ -1,16 +1,66 @@
-.anti-award-card {
-  gap: var(--sp-1);
+// Card, place and bar styles come from AwardCard.scss (.award-card, .ac-*);
+// this adds the anti-award's own look: wine-engraved frames, neutral bars.
+
+.award-card.award-card--anti {
+  --ac-win-fill: linear-gradient(90deg, #a89786 0%, #bcab99 55%, #d3c5b5 100%);
+  --ac-win-text: var(--ultra-dark-wine);
+  --ac-win-text-on-fill: var(--ultra-dark-wine);
+  --ac-spark: #561c24;
+
+  gap: 16px;
 }
 
-.anti-award-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+// h2 from the global heading scale; the card's own gap spaces it
+.anti-award-title {
+  margin: 0;
 }
 
-.anti-award-label {
-  font-size: var(--text-xs);
-  font-weight: 700;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
+// Three equal cards in a row; stacked on narrow cards
+.award-card--anti .ac-places--anti {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  .ac-place {
+    gap: 16px;
+    padding: 16px 18px;
+  }
+
+  .ac-place-title {
+    font-size: 21px;
+  }
+}
+
+.award-card--anti .ac-place--anti .ac-frame {
+  background: linear-gradient(135deg, #c99aa1, var(--wine) 45%, #b07a82 70%, #561c24);
+}
+
+.award-card--anti .ac-place--anti-lead {
+  .ac-frame {
+    background: linear-gradient(135deg, var(--wine-muted), #561c24 45%, var(--wine) 70%, var(--ultra-dark-wine));
+  }
+
+  .ac-place-label {
+    color: var(--wine);
+  }
+}
+
+@container award-card (max-width: 820px) {
+  .award-card--anti .ac-places--anti {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Same mobile sizes as the award's second/third place cards
+@container award-card (max-width: 600px) {
+  .award-card--anti .ac-places--anti {
+    gap: 8px;
+
+    .ac-place {
+      gap: 14px;
+      padding: 12px 14px;
+    }
+
+    .ac-place-title {
+      font-size: 17px;
+    }
+  }
 }

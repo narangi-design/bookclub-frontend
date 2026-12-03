@@ -17,7 +17,11 @@ import StatsPage from '@/pages/StatsPage'
 import LoginPage from '@/pages/LoginPage'
 import SurveyPage from '@/pages/SurveyPage'
 import SurveyResultsPage from '@/pages/SurveyResultsPage'
+import SurveyDemoStartPage from '@/pages/SurveyDemoStartPage'
+import SurveyDemoTiebreakPage from '@/pages/SurveyDemoTiebreakPage'
+import SurveyDemoResultsPage from '@/pages/SurveyDemoResultsPage'
 import RecommendationsPage from '@/pages/RecommendationsPage'
+import AwardsPage from '@/pages/AwardsPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -61,7 +65,11 @@ export default function App() {
               <Route path="authors" element={<AuthorsPage />} />
               <Route path="authors/:id" element={<AuthorPage />} />
               <Route path="polls" element={<PollsPage />} />
+              <Route path="awards" element={<AwardsPage />} />
               <Route path="survey/results" element={<SurveyResultsPage />} />
+              <Route path="survey/demo-start" element={<SurveyDemoStartPage />} />
+              <Route path="survey/demo-tiebreak" element={<SurveyDemoTiebreakPage />} />
+              <Route path="survey/demo-results" element={<SurveyDemoResultsPage />} />
               <Route element={<PrivateRoute />}>
                 <Route path="members" element={<MembersPage />} />
                 <Route path="members/:id" element={<MemberPage />} />

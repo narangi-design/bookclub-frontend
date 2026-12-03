@@ -1,0 +1,36 @@
+// Adapted from a CodePen "glow mesh" (radial glow underneath a dense,
+// uniform fine grid — 3px step, 1px line — on a dark background; the
+// brightness gradient reads *through* the mesh rather than the mesh fading
+// out). Re-themed to our light palette and swapped the 1000-step box-shadow
+// trick for two repeating-linear-gradient layers — same grid-line look, far
+// cheaper to paint.
+// Parent must be position: relative (so z-index: -1 stays trapped behind it
+// — see the page .scss files). Sized off the viewport rather than the
+// (narrower, centered, max-width) page column, so it covers the full content
+// area beside the sidebar instead of just that column.
+.shimmer-background {
+  position: fixed;
+  inset: 0;
+  left: var(--desktop-sidebar-width);
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+
+  @media (max-width: 639px) {
+    left: 0;
+  }
+
+  --cell: 3px;
+
+  background: radial-gradient(ellipse 55% 30% at 50% 0%, rgba(212, 168, 75, 0.3) 0%, var(--cream) 100%);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(to right, var(--white) 0, var(--white) 1px, transparent 1px, transparent var(--cell)),
+      repeating-linear-gradient(to bottom, var(--white) 0, var(--white) 1px, transparent 1px, transparent var(--cell));
+    opacity: 0.5;
+  }
+}

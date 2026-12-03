@@ -76,18 +76,19 @@ export function submitSurveyResponse(data: SurveyResponse): Promise<{ ok: true }
   return authPut('/api/survey/response', data)
 }
 
-export function fetchSurveyOpenTexts(): Promise<string[]> {
-  return get('/api/survey/open-texts')
+export function fetchSurveyOpenTexts(year?: number): Promise<string[]> {
+  return get(year ? `/api/survey/open-texts?year=${year}` : '/api/survey/open-texts')
 }
 
-export function fetchTiebreaks(): Promise<Tiebreak[]> {
-  return get('/api/survey/tiebreaks')
+/** null when the year's "Книга года" has no second round */
+export function fetchTiebreak(): Promise<Tiebreak | null> {
+  return get('/api/survey/tiebreak')
 }
 
-export function fetchTiebreakVote(category: Tiebreak['category']): Promise<{ book_id: number | null }> {
-  return authGet(`/api/survey/tiebreaks/${category}/vote`)
+export function fetchTiebreakVote(): Promise<{ book_id: number | null }> {
+  return authGet('/api/survey/tiebreak/vote')
 }
 
-export function submitTiebreakVote(category: Tiebreak['category'], book_id: number): Promise<{ ok: true }> {
-  return authPut(`/api/survey/tiebreaks/${category}/vote`, { book_id })
+export function submitTiebreakVote(book_id: number): Promise<{ ok: true }> {
+  return authPut('/api/survey/tiebreak/vote', { book_id })
 }

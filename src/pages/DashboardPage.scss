@@ -2,21 +2,34 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: var(--sp-2);
-  margin-bottom: var(--sp-4);
+  // ends a section: same rhythm as .section (index.scss)
+  margin-bottom: var(--sp-8);
 
   @media (min-width: 640px) {
     gap: var(--sp-3);
-    margin-bottom: var(--sp-8);
+    margin-bottom: var(--sp-12);
   }
 }
 
-.awards-grid {
+.award-section-head {
   display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
 
-  @media (min-width: 640px) {
-    gap: var(--sp-4);
+}
+
+.award-section-link {
+  flex: none;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--wine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(133, 43, 56, 0.35);
+
+  &:hover {
+    color: #561c24;
   }
 }
 

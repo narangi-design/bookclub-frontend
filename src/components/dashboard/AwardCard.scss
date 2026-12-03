@@ -1,91 +1,484 @@
-.card {
-  gap: var(--sp-1);
+// "Книга года" block, variant D from the design canvas: the winner on a wine
+// (or, for past years, gold) ribbon, second/third place in engraved
+// silver/bronze frames, then the vote bars. Layout switches on the card's own
+// width (container query), so it fits the dashboard and the awards page alike.
+
+// An octagon: a rectangle with its corners cut off at 45°
+@function chamfer($n) {
+  @return polygon(
+    $n 0, calc(100% - #{$n}) 0, 100% $n, 100% calc(100% - #{$n}),
+    calc(100% - #{$n}) 100%, $n 100%, 0 calc(100% - #{$n}), 0 $n
+  );
 }
 
-.header {
+$gold-frame: linear-gradient(135deg, #ecc977, var(--amber) 45%, var(--amber-light) 70%, #8a5f14);
+$silver-frame: linear-gradient(135deg, #f2f0ec, #a9a6a1 45%, #dedad4 70%, #8d8a85);
+$bronze-frame: linear-gradient(135deg, #e8b98a, #9a5b2e 45%, #d29a66 70%, #7a4520);
+$grid: repeating-linear-gradient(to right, var(--ac-grid) 0 1px, transparent 1px 3px),
+  repeating-linear-gradient(to bottom, var(--ac-grid) 0 1px, transparent 1px 3px);
+
+.award-card {
+  // theme: wine (default)
+  --ac-grid: rgba(255, 255, 255, 0.035);
+  --ac-ribbon: linear-gradient(160deg, #6e2431 0%, #561c24 55%, var(--ultra-dark-wine) 100%);
+  --ac-eyebrow: var(--amber-light);
+  --ac-title: var(--amber-light);
+  --ac-author: rgba(250, 247, 242, 0.92);
+  --ac-stars-filter: drop-shadow(0 0 8px rgba(212, 168, 75, 0.45));
+  --ac-win-fill: linear-gradient(90deg, var(--ultra-dark-wine) 0%, #561c24 45%, #6e2431 100%);
+  --ac-win-text: #561c24;
+  --ac-win-text-on-fill: var(--white);
+  --ac-spark: var(--amber-light);
+
+  container: award-card / inline-size;
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px 32px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+
+  @media (max-width: 639px) {
+    gap: 20px;
+    padding: 20px 14px;
+  }
+
+  &--gold {
+    --ac-grid: rgba(255, 255, 255, 0.25);
+    --ac-ribbon: linear-gradient(160deg, #f6ebcf 0%, #ecd9a8 55%, #dcc083 100%);
+    --ac-eyebrow: #8a5f14;
+    --ac-title: #561c24;
+    --ac-author: #6b4a4f;
+    --ac-stars-filter: drop-shadow(0 0 2px rgba(138, 95, 20, 0.6));
+    --ac-win-fill: linear-gradient(90deg, var(--amber) 0%, var(--amber-light) 55%, #ecd9a8 100%);
+    --ac-win-text: #561c24;
+    --ac-win-text-on-fill: var(--ultra-dark-wine);
+    --ac-spark: var(--wine);
+  }
 }
 
-.label {
+.ac-top {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// Cover inside an engraved frame: the frame is the padding showing around a
+// clipped cover, both octagons
+.ac-frame {
+  flex: none;
+  display: block;
+  padding: 2px;
+  clip-path: chamfer(10px);
+
+  > img,
+  > .cover-placeholder {
+    display: block;
+    width: 72px;
+    height: 106px;
+    aspect-ratio: auto;
+    object-fit: cover;
+    clip-path: chamfer(9px);
+  }
+}
+
+// ── Winner ribbon ───────────────────────────────────────────────────────────
+
+.ac-ribbon {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 190px;
+  padding: 0 28px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ac-ribbon-bg {
+  position: absolute;
+  inset: 30px 0;
+  z-index: -1;
+  background: $grid, var(--ac-ribbon);
+}
+
+.ac-winner-cover {
+  flex: none;
+  filter: drop-shadow(0 0 10px rgba(212, 168, 75, 0.75)) drop-shadow(0 6px 10px rgba(54, 18, 23, 0.35));
+
+  .ac-frame {
+    background: $gold-frame;
+    clip-path: chamfer(14px);
+
+    > img,
+    > .cover-placeholder {
+      width: 152px;
+      height: 224px;
+      clip-path: chamfer(13px);
+    }
+  }
+}
+
+.ac-winner-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 40px 0; // the ribbon grows with a long title
+}
+
+.ac-eyebrow {
   font-size: var(--text-xs);
   font-weight: 700;
-  color: var(--color-text-muted);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  color: var(--ac-eyebrow);
 }
 
-.year {
+.ac-winner-title {
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
+  font-size: 34px;
+  line-height: 1.05;
   font-weight: 700;
-  color: var(--color-text);
+  color: var(--ac-title);
+  text-wrap: balance;
 }
 
-// ── Podium ────────────────────────────────────────────────
+.ac-winner-author {
+  font-size: 18px;
+  color: var(--ac-author);
+}
 
-.podium {
+.ac-stars {
+  flex: none;
+  width: 268px;
+  height: 134px;
+  filter: var(--ac-stars-filter);
+
+  &--left {
+    display: none;
+  }
+}
+
+// ── Second and third place ──────────────────────────────────────────────────
+
+.ac-places {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: flex-start;
-  justify-content: space-around;
-  gap: var(--sp-2);
-  padding: var(--sp-2) 0;
-
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
-.podium-slot {
-  height: 100%;
+.ac-place {
   display: flex;
-  flex-direction: row;
-  padding: var(--sp-1);
-  align-items: flex-start;
-  gap: var(--sp-2);
+  align-items: center;
+  gap: 18px;
+  padding: 18px 20px;
+  background: #fbf8f3;
+  border: 1px solid var(--color-border-subtle);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--transition-base);
 
-  .book-card {
-    border-radius: 4px;
-    border: 0;
-    padding: var(--sp-2);
-    width: 100%;
-    height: 100%;
-    align-items: flex-start;
-    gap: var(--sp-2);
+  &:hover {
+    border-color: var(--color-border);
+  }
 
-    .book-card-info {
-      gap: var(--sp-1);
-    }
+  &--2 .ac-frame { background: $silver-frame; }
+  &--3 .ac-frame { background: $bronze-frame; }
+}
 
-    .book-card-title-row {
-      margin: 0;
+.ac-place-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ac-place-label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.ac-place-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: var(--ultra-dark-wine);
+}
+
+.ac-place-author {
+  font-size: 15px;
+  color: var(--color-text-muted);
+}
+
+.ac-place-note {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+// ── Vote bars ───────────────────────────────────────────────────────────────
+
+.ac-rounds {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ac-round-label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.ac-divider {
+  height: 1px;
+  margin: 8px 0;
+  border: 0;
+  background: var(--color-border-subtle);
+}
+
+.ac-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ac-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 38px;
+  overflow: hidden;
+  background: #f0ebe6;
+  color: var(--ultra-dark-wine);
+  text-decoration: none;
+
+  &:hover {
+    filter: brightness(0.97);
+  }
+}
+
+.ac-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #e3dbd1;
+
+  .ac-bar--winner & {
+    background: var(--ac-win-fill);
+  }
+}
+
+.ac-bar-text {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 16px;
+  font-size: 15px;
+  white-space: nowrap;
+
+  .ac-bar--winner & {
+    font-weight: 700;
+    color: var(--ac-win-text);
+  }
+
+  // The same label again, in the on-fill color, clipped to the fill's width
+  &--on-fill {
+    position: absolute;
+    inset: 0;
+
+    .ac-bar--winner & {
+      color: var(--ac-win-text-on-fill);
     }
   }
 }
 
-.podium-medal {
-  font-size: 1.25rem;
-  line-height: 1;
+.ac-spark {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: var(--ac-spark);
 }
 
-.podium-cover {
+.ac-bar-count {
+  flex: none;
+  font-weight: 600;
+}
+
+.ac-bar-title {
+  min-width: 0;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.podium-title {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  text-align: center;
-  line-height: 1.3;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  margin: 0;
+.ac-more {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(133, 43, 56, 0.35);
+  cursor: pointer;
+
+  &:hover {
+    color: #561c24;
+  }
 }
 
-.podium-slot {
-  &--1 { background-color: var(--medal-gold); }
-  &--2 { background-color: var(--medal-silver); }
-  &--3 { background-color: var(--medal-bronze); }
+// ── Narrower cards: smaller stars ───────────────────────────────────────────
+
+@container award-card (max-width: 820px) {
+  .ac-stars {
+    width: 180px;
+    height: 90px;
+  }
+}
+
+// ── Mobile: cover centred half on the ribbon, stars on both sides ──────────
+
+@container award-card (max-width: 600px) {
+  .ac-ribbon {
+    flex-direction: column;
+    gap: 0;
+    min-height: 0;
+    padding: 0;
+    text-align: center;
+  }
+
+  .ac-ribbon-bg {
+    inset: 70px 0 0;
+  }
+
+  .ac-stars {
+    position: absolute;
+    top: 96px;
+    width: auto;
+    height: 56px;
+
+    &--left {
+      display: block;
+      left: 10px;
+      transform: scaleX(-1);
+    }
+
+    &--right {
+      right: 10px;
+    }
+  }
+
+  .ac-winner-cover {
+    filter: drop-shadow(0 0 8px rgba(212, 168, 75, 0.75)) drop-shadow(0 4px 8px rgba(54, 18, 23, 0.35));
+
+    .ac-frame {
+      clip-path: chamfer(10px);
+
+      > img,
+      > .cover-placeholder {
+        width: 108px;
+        height: 160px;
+        clip-path: chamfer(9px);
+      }
+    }
+  }
+
+  .ac-winner-text {
+    align-items: center;
+    padding: 14px 18px 22px;
+  }
+
+  .ac-eyebrow {
+    font-size: 10px;
+  }
+
+  .ac-winner-title {
+    font-size: 24px;
+    line-height: 1.1;
+  }
+
+  .ac-winner-author {
+    font-size: 14px;
+  }
+
+  .ac-places {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .ac-place {
+    gap: 14px;
+    padding: 12px 14px;
+
+    .ac-frame {
+      clip-path: chamfer(8px);
+
+      > img,
+      > .cover-placeholder {
+        width: 50px;
+        height: 74px;
+        clip-path: chamfer(7px);
+      }
+    }
+  }
+
+  .ac-place-text {
+    gap: 2px;
+  }
+
+  .ac-place-label {
+    font-size: 10px;
+  }
+
+  .ac-place-title {
+    font-size: 17px;
+  }
+
+  .ac-place-author {
+    font-size: 13px;
+  }
+
+  .ac-place-note {
+    font-size: 12px;
+  }
+
+  .ac-rounds {
+    gap: 10px;
+  }
+
+  .ac-round-label {
+    font-size: 11px;
+  }
+
+  .ac-bars {
+    gap: 3px;
+  }
+
+  .ac-bar {
+    height: 30px;
+  }
+
+  .ac-bar-text {
+    gap: 8px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .ac-spark {
+    width: 12px;
+    height: 12px;
+  }
 }

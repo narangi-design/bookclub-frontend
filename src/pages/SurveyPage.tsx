@@ -6,11 +6,12 @@ import { useAuth } from '@/context/AuthContext'
 import {
   usePageTitle, useAuthors, useAwardEvents,
   useSurveyMeta, useSurveyCandidates, useSurveyResponse, useSubmitSurveyResponse,
-  useTiebreaks, useTiebreakVote, useSubmitTiebreakVote,
+  useTiebreak, useTiebreakVote, useSubmitTiebreakVote,
 } from '@/hooks'
 import BookMultiSelect from '@/components/survey/BookMultiSelect'
 import BookSingleSelect from '@/components/survey/BookSingleSelect'
 import RangeSlider from '@/components/survey/RangeSlider'
+import TiebreakPanel from '@/components/survey/TiebreakPanel'
 
 interface TiebreakBlockProps {
   tiebreak: Tiebreak
@@ -22,31 +23,30 @@ interface TiebreakBlockProps {
 // local `selected` state can be initialized straight from that value via
 // useState's lazy initializer — no effect needed to sync it in afterwards.
 function TiebreakBlock({ tiebreak, candidates, authorById }: TiebreakBlockProps) {
-  const { data: vote } = useTiebreakVote(tiebreak.category)
+  const { data: vote } = useTiebreakVote()
   if (vote === undefined) return null
   return <TiebreakVoteForm tiebreak={tiebreak} candidates={candidates} authorById={authorById} initialBookId={vote.book_id} />
 }
 
 function TiebreakVoteForm({ tiebreak, candidates, authorById, initialBookId }: TiebreakBlockProps & { initialBookId: number | null }) {
-  const submit = useSubmitTiebreakVote(tiebreak.category)
+  const submit = useSubmitTiebreakVote()
   const [selected, setSelected] = useState<number | null>(initialBookId)
 
   const books = candidates.filter(b => tiebreak.candidate_book_ids.includes(b.id))
-  const label = tiebreak.category === 'favorite' ? 'Книга года' : 'Антикнига года'
-  const deadline = new Date(tiebreak.deadline)
 
   return (
-    <div className="section tiebreak-block">
-      <h2 className="section-title">Ничья! Второй тур — «{label}»</h2>
-      <p className="tiebreak-deadline">Голосуем до {deadline.toLocaleDateString('ru-RU')}</p>
+    <TiebreakPanel
+      deadline={tiebreak.deadline}
+      bookCount={books.length}
+      saved={selected !== null && !submit.isPending && !submit.isError}
+    >
       <BookSingleSelect
         books={books}
         selectedId={selected}
         onChange={id => { setSelected(id); submit.mutate(id) }}
         authorById={authorById}
       />
-      {submit.isSuccess && <p className="tiebreak-saved">Голос сохранён</p>}
-    </div>
+    </TiebreakPanel>
   )
 }
 
@@ -122,7 +122,7 @@ function SurveyForm({ candidates, authorById, candidateCount, deadline, initial 
   )
 }
 
-function SurveyReadOnly({ candidates, authorById, response }: { candidates: Book[]; authorById: Record<number, string>; response: SurveyResponse }) {
+export function SurveyReadOnly({ candidates, authorById, response }: { candidates: Book[]; authorById: Record<number, string>; response: SurveyResponse }) {
   const hasAnyResponse = response.favorite_book_ids.length > 0
     || response.least_favorite_book_ids.length > 0
     || response.books_read_count != null
@@ -134,8 +134,10 @@ function SurveyReadOnly({ candidates, authorById, response }: { candidates: Book
 
   return (
     <>
+      <h2 className="section-title survey-answers-title">Твои ответы</h2>
+
       <section className="section">
-        <h2 className="section-title">Любимые книги года</h2>
+        <h3 className="subsection-title">Любимые книги года</h3>
         <BookMultiSelect
           books={candidates.filter(b => response.favorite_book_ids.includes(b.id))}
           selectedIds={response.favorite_book_ids}
@@ -146,7 +148,7 @@ function SurveyReadOnly({ candidates, authorById, response }: { candidates: Book
       </section>
 
       <section className="section">
-        <h2 className="section-title">Нелюбимые книги года</h2>
+        <h3 className="subsection-title">Нелюбимые книги года</h3>
         <BookMultiSelect
           books={candidates.filter(b => response.least_favorite_book_ids.includes(b.id))}
           selectedIds={response.least_favorite_book_ids}
@@ -158,14 +160,14 @@ function SurveyReadOnly({ candidates, authorById, response }: { candidates: Book
 
       {response.books_read_count != null && (
         <section className="section">
-          <h2 className="section-title">Сколько книг вы прочитали в этом году?</h2>
+          <h3 className="subsection-title">Сколько книг вы прочитали в этом году?</h3>
           <p>{response.books_read_count}</p>
         </section>
       )}
 
       {response.open_text && (
         <section className="section">
-          <h2 className="section-title">Открытое обращение</h2>
+          <h3 className="subsection-title">Твоё послание</h3>
           <p className="survey-readonly-text">«{response.open_text}»</p>
         </section>
       )}
@@ -180,7 +182,7 @@ export default function SurveyPage() {
   const { data: candidates = [] } = useSurveyCandidates()
   const { data: authors = [] } = useAuthors()
   const { data: response } = useSurveyResponse()
-  const { data: tiebreaks = [] } = useTiebreaks()
+  const { data: tiebreak } = useTiebreak()
   const { data: awardEvents = [] } = useAwardEvents()
 
   const authorById = Object.fromEntries(authors.map(a => [a.id, a.name]))
@@ -196,8 +198,9 @@ export default function SurveyPage() {
 
   if (!meta) return null
 
-  const unresolvedTiebreaks = tiebreaks.filter(t => !t.resolved)
-  const resultsReady = awardEvents.some(e => e.year === meta.year) && unresolvedTiebreaks.length === 0
+  // The "Книга года" second round, while it's still running
+  const openTiebreak = tiebreak && !tiebreak.resolved ? tiebreak : null
+  const resultsReady = awardEvents.some(e => e.year === meta.year) && !openTiebreak
 
   return (
     <div className="page survey-page">
@@ -207,19 +210,17 @@ export default function SurveyPage() {
         {meta.is_closed && <p className="survey-hero-text">Приём ответов закрыт.</p>}
       </div>
 
-      {unresolvedTiebreaks.map(tb => (
-        <TiebreakBlock key={tb.category} tiebreak={tb} candidates={candidates} authorById={authorById} />
-      ))}
+      {openTiebreak && <TiebreakBlock tiebreak={openTiebreak} candidates={candidates} authorById={authorById} />}
 
       {/* Round 1 stays editable only while it's genuinely still open — once any
           tiebreak exists for the year, round 1 is over regardless of what
           meta.is_closed (a pure deadline check) says, since a tiebreak only
           ever gets created by finalizing round 1. */}
-      {!meta.is_closed && unresolvedTiebreaks.length === 0 && response !== undefined && (
+      {!meta.is_closed && !openTiebreak && response !== undefined && (
         <SurveyForm candidates={candidates} authorById={authorById} candidateCount={meta.candidate_count} deadline={meta.deadline} initial={response} />
       )}
 
-      {(meta.is_closed || unresolvedTiebreaks.length > 0) && response !== undefined && (
+      {(meta.is_closed || openTiebreak) && response !== undefined && (
         <>
           <SurveyReadOnly candidates={candidates} authorById={authorById} response={response} />
 

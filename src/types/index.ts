@@ -45,6 +45,8 @@ export interface PollVote {
 export interface AwardEvent {
   year: number
   total_voters: number | null
+  /** Mean "сколько книг прочитали" answer; null where that year's answers weren't stored */
+  avg_books_read: number | null
 }
 
 export interface AwardVote {
@@ -54,7 +56,6 @@ export interface AwardVote {
   liked_votes: number
   disliked_votes: number | null      // null for 2023 (no disliked question that year)
   round2_votes: number | null        // null if the "Книга года" race had only one round
-  anti_round2_votes: number | null   // null if the "Антикнига года" race had only one round
   is_winner: boolean
 }
 
@@ -72,8 +73,8 @@ export interface SurveyResponse {
   open_text: string | null
 }
 
+/** The year's "Книга года" second round (the anti-award never has one) */
 export interface Tiebreak {
-  category: 'favorite' | 'least_favorite'
   deadline: string            // ISO datetime string
   candidate_book_ids: number[]
   resolved: boolean

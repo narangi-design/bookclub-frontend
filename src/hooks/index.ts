@@ -2,10 +2,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   fetchMembers, fetchBooks, fetchPolls, fetchPollVotes, fetchAwardVotes, fetchAwardEvents, fetchAuthors,
   fetchSurveyMeta, fetchSurveyCandidates, fetchSurveyResponse, submitSurveyResponse,
-  fetchSurveyOpenTexts, fetchTiebreaks, fetchTiebreakVote, submitTiebreakVote, fetchRecommendations,
+  fetchSurveyOpenTexts, fetchTiebreak, fetchTiebreakVote, submitTiebreakVote, fetchRecommendations,
 } from '@/api'
 import { useAuth } from '@/context/AuthContext'
-import type { MemberVisibility, SurveyResponse, Tiebreak } from '@/types'
+import type { MemberVisibility, SurveyResponse } from '@/types'
 
 export { usePageTitle } from './usePageTitle'
 
@@ -67,23 +67,24 @@ export function useSubmitSurveyResponse() {
   })
 }
 
-export function useSurveyOpenTexts() {
-  return useQuery({ queryKey: ['surveyOpenTexts'], queryFn: fetchSurveyOpenTexts })
+/** The survey's open texts: the current year's by default, or a past year's */
+export function useSurveyOpenTexts(year?: number) {
+  return useQuery({ queryKey: ['surveyOpenTexts', year ?? 'current'], queryFn: () => fetchSurveyOpenTexts(year) })
 }
 
-export function useTiebreaks() {
-  return useQuery({ queryKey: ['tiebreaks'], queryFn: fetchTiebreaks })
+export function useTiebreak() {
+  return useQuery({ queryKey: ['tiebreak'], queryFn: fetchTiebreak })
 }
 
-export function useTiebreakVote(category: Tiebreak['category']) {
+export function useTiebreakVote() {
   const { isAuthed } = useAuth()
-  return useQuery({ queryKey: ['tiebreakVote', category], queryFn: () => fetchTiebreakVote(category), enabled: isAuthed })
+  return useQuery({ queryKey: ['tiebreakVote'], queryFn: fetchTiebreakVote, enabled: isAuthed })
 }
 
-export function useSubmitTiebreakVote(category: Tiebreak['category']) {
+export function useSubmitTiebreakVote() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (bookId: number) => submitTiebreakVote(category, bookId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tiebreakVote', category] }),
+    mutationFn: submitTiebreakVote,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['tiebreakVote'] }),
   })
 }

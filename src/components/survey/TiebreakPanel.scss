@@ -1,0 +1,102 @@
+// An octagon: a rectangle with its corners cut off at 45° (same as AwardDecor.scss)
+@function chamfer($n) {
+  @return polygon(
+    $n 0, calc(100% - #{$n}) 0, 100% $n, 100% calc(100% - #{$n}),
+    calc(100% - #{$n}) 100%, $n 100%, 0 calc(100% - #{$n}), 0 $n
+  );
+}
+
+$spark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0C10.6 6.4 13.6 9.4 20 10C13.6 10.6 10.6 13.6 10 20C9.4 13.6 6.4 10.6 0 10C6.4 9.4 9.4 6.4 10 0Z'/%3E%3C/svg%3E");
+$gold: linear-gradient(135deg, #ecc977, var(--amber) 45%, var(--amber-light) 70%, #8a5f14);
+
+// 1px gold engraved frame: the gold shows through the padding around the inner chamfer
+.tiebreak-panel {
+  display: flex;
+  padding: 1px;
+  background: $gold;
+  clip-path: chamfer(18px);
+}
+
+.tiebreak-panel-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  padding: 28px 32px;
+  background: #fbf8f3;
+  clip-path: chamfer(17px);
+
+  @media (max-width: 600px) {
+    padding: 22px 16px;
+  }
+}
+
+.tiebreak-panel-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  text-align: center;
+}
+
+.tiebreak-panel-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.tiebreak-panel-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--heading-2-sm);
+  line-height: 1.2;
+  font-weight: 700;
+  color: #561c24;
+  text-wrap: balance;
+
+  @media (min-width: 640px) {
+    font-size: var(--heading-2);
+  }
+}
+
+.tiebreak-panel-note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+// The tied books: 2–4 cards, centered, larger than in the round-one grid
+.tiebreak-panel .book-picker-grid {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 200px));
+  justify-content: center;
+  column-gap: 28px;
+
+  // phones: all 2–4 tied books in one row, so the whole runoff fits on a screen
+  @media (max-width: 600px) {
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+    column-gap: var(--sp-2);
+  }
+}
+
+.tiebreak-panel-saved {
+  // inline spark (not flex) so on a phone the line wraps evenly with the spark staying beside the first word
+  margin: 0;
+  text-wrap: balance;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--wine);
+  text-align: center;
+
+  &::before {
+    content: '';
+    display: inline-block;
+    margin-right: var(--sp-2);
+    vertical-align: -1px;
+    width: 12px;
+    height: 12px;
+    background: var(--amber);
+    mask: $spark center / contain no-repeat;
+  }
+}

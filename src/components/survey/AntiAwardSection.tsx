@@ -1,7 +1,9 @@
 import './AntiAwardSection.scss'
+import { Link } from 'react-router-dom'
 import type { AwardVote, Book } from '@/types'
-import VoteRounds, { type VoteRound } from '@/components/layout/VoteRounds'
-import { type VoteEntry } from '@/components/layout/VoteBarList'
+import { antiAwardPodium } from '@/utils'
+import CoverImage from '@/components/layout/CoverImage'
+import { CollapsibleBars, type BarRow } from '@/components/dashboard/AwardBars'
 
 interface Props {
   votes: AwardVote[]
@@ -10,51 +12,62 @@ interface Props {
   totalVoters?: number | null
 }
 
-const TOP_N = 10
+const PLACE_LABEL = { 1: 'Антикнига года', 2: 'Второе место', 3: 'Третье место' } as const
 
+/**
+ * "Антикнига года": no ribbon — the top three as equal cards in wine-engraved
+ * frames, then the vote bars with the leader in a neutral fill. Card and bar
+ * styles come from AwardCard.scss.
+ */
 export default function AntiAwardSection({ votes, books, authorById, totalVoters }: Props) {
   const bookById = Object.fromEntries(books.map(b => [b.id, b]))
-
-  const toTitle = (bookId: number) => {
+  const authorOf = (book: Book | undefined) => (book?.author_id != null ? authorById?.[book.author_id] : undefined)
+  const label = (bookId: number) => {
     const book = bookById[bookId]
-    const author = book?.author_id != null ? authorById?.[book.author_id] : null
+    const author = authorOf(book)
     return book ? `«${book.title}»${author ? `, ${author}` : ''}` : `#${bookId}`
   }
 
-  const disliked = votes.filter(v => v.disliked_votes !== null)
-  const sorted = [...disliked].sort((a, b) => (b.disliked_votes ?? 0) - (a.disliked_votes ?? 0)).slice(0, TOP_N)
-  const mainEntries: VoteEntry[] = sorted.map(v => ({
-    key: v.book_id, title: toTitle(v.book_id), value: v.disliked_votes ?? 0, href: `/books/${v.book_id}`,
-  }))
+  const stageOne: BarRow[] = votes
+    .filter(v => v.disliked_votes !== null)
+    .sort((a, b) => (b.disliked_votes ?? 0) - (a.disliked_votes ?? 0))
+    .map(v => ({ bookId: v.book_id, label: label(v.book_id), value: v.disliked_votes ?? 0 }))
 
-  const round2 = votes
-    .filter(v => v.anti_round2_votes !== null)
-    .sort((a, b) => (b.anti_round2_votes ?? 0) - (a.anti_round2_votes ?? 0))
-  const round2Entries: VoteEntry[] = round2.map(v => ({
-    key: v.book_id, title: toTitle(v.book_id), value: v.anti_round2_votes ?? 0, href: `/books/${v.book_id}`,
-  }))
+  if (stageOne.length === 0) return null
 
-  if (mainEntries.length === 0) return null
-
-  // The anti-winner is whichever book leads the decisive round (round 2 if a
-  // tiebreak happened, otherwise round 1) — computed live, not stored, unlike
-  // the "Книга года" is_winner flag.
-  const finalPool = round2.length > 0 ? round2 : sorted
-  const antiWinnerId = finalPool[0]?.book_id ?? null
-
-  const rounds: VoteRound[] = [
-    { key: 'main', entries: mainEntries, winnerKey: round2Entries.length === 0 ? antiWinnerId : null, totalVoters },
-    ...(round2Entries.length > 0
-      ? [{ key: 'round2', entries: round2Entries, winnerKey: antiWinnerId, totalVoters }]
-      : []),
-  ]
+  const podium = antiAwardPodium(votes).filter(p => bookById[p.vote.book_id])
+  // All books sharing first place lead the bars
+  const leaderIds = antiAwardPodium(votes).filter(p => p.place === 1).map(p => p.vote.book_id)
+  const base = totalVoters ?? Math.max(0, ...stageOne.map(r => r.value))
 
   return (
-    <div className="card anti-award-card">
-      <div className="anti-award-header">
-        <span className="anti-award-label">Антикнига года</span>
+    <div className="award-card award-card--anti anti-award-card">
+      <h2 className="section-title anti-award-title">Антикнига года</h2>
+
+      {podium.length > 0 && (
+        <div className="ac-places ac-places--anti">
+          {podium.map(({ vote, place, shared }) => {
+            const book = bookById[vote.book_id]
+            return (
+              <Link key={book.id} to={`/books/${book.id}`} className={`ac-place ac-place--anti${place === 1 ? ' ac-place--anti-lead' : ''}`}>
+                <span className="ac-frame">
+                  <CoverImage coverSize="default" coverUrl={book.cover_url} title={book.title} />
+                </span>
+                <span className="ac-place-text">
+                  <span className="ac-place-label">{PLACE_LABEL[place]}</span>
+                  <span className="ac-place-title">{book.title}</span>
+                  {authorOf(book) && <span className="ac-place-author">{authorOf(book)}</span>}
+                  {shared && <span className="ac-place-note">делит место</span>}
+                </span>
+              </Link>
+            )
+          })}
+        </div>
+      )}
+
+      <div className="ac-rounds">
+        <CollapsibleBars rows={stageOne} winnerIds={leaderIds} base={base} />
       </div>
-      <VoteRounds rounds={rounds} />
     </div>
   )
 }
