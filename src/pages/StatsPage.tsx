@@ -1,26 +1,50 @@
 import './StatsPage.scss'
 import { useState } from 'react'
 import {
-  topBooksByVotes, memberActivityData,
+  memberActivityData,
   booksAddedByMonth, avgDaysToElect, medianDaysToElect,
-  pollParticipationTimeline, topRunnerUps, fastestAndSlowestWins,
+  pollParticipationTimeline, topRunnerUps, hotRivalries,
+  luckyBooks, unluckyBooks, buriedBooks, formatMonthYear,
 } from '@/utils'
+import RivalsCarousel from '@/components/layout/RivalsCarousel'
+import type { Book } from '@/types'
 import { useBooks, usePollVotes, useMembers, usePolls, useAuthors, usePageTitle } from '@/hooks'
 import {
   diagramColors,
-  HBarChart, SimpleLineChart, DonutChart,
-  SimpleBarChart, GroupedBarChart,
+  HBarChart, SimpleLineChart, GroupedBarChart,
 } from '@/components/charts'
 
 function SectionTitle({ children }: { children: string }) {
   return <h2 className="section-title">{children}</h2>
 }
 
-function ChartCard({ title, children, wide }: { title: string; children: React.ReactNode; wide?: boolean }) {
+function ChartCard({ title, hint, children, wide }: {
+  title: string; hint?: string; children: React.ReactNode; wide?: boolean
+}) {
   return (
     <div className={`card${wide ? ' card--wide' : ''}`}>
-      <p className="card-label">{title}</p>
+      <div>
+        <p className="card-label">{title}</p>
+        {hint && <p className="card-hint">{hint}</p>}
+      </div>
       {children}
+    </div>
+  )
+}
+
+/** A ranked book list: title with its author under it, and a value on the right */
+function RankList({ rows }: { rows: Array<{ key: number; title: string; author?: string; value: string | number }> }) {
+  return (
+    <div className="rank-list">
+      {rows.map(r => (
+        <div key={r.key} className="rank-row">
+          <div className="rank-row-main">
+            <span className="rank-row-title">{r.title}</span>
+            {r.author && <span className="rank-row-author">{r.author}</span>}
+          </div>
+          <span className="rank-row-value">{r.value}</span>
+        </div>
+      ))}
     </div>
   )
 }
@@ -36,26 +60,21 @@ export default function StatsPage() {
   const { data: authors = [] } = useAuthors()
 
 
+  const authorById: Record<number, string> = Object.fromEntries(authors.map(a => [a.id, a.name]))
+  const authorOf = (b: Book) => (b.author_id != null ? authorById[b.author_id] : undefined)
+
   // ── Section: Книги ───────────────────────────────────────────────────────
   const addedByMonth = booksAddedByMonth(books)
   const avgDays = avgDaysToElect(books)
   const medianDays = medianDaysToElect(books)
-  const readByYear = ['2022', '2023', '2024', '2025'].map(yr => ({
-    year: yr,
-    count: books.filter(b => b.status === 'read' && b.elected_at?.startsWith(yr)).length,
-  }))
-  const statusCounts = [
-    { name: 'Прочитаны', value: books.filter(b => b.status === 'read').length, color: diagramColors[0] },
-    { name: 'Будем читать', value: books.filter(b => b.status === 'to_read').length, color: diagramColors[4] },
-    { name: 'Выбыли', value: books.filter(b => b.status === 'removed').length, color: diagramColors[1] },
-  ]
+  const lucky = luckyBooks(books, polls, pollVotes)
+  const unlucky = unluckyBooks(books, polls, pollVotes, 8)
+  const buried = buriedBooks(books, polls, pollVotes, 8)
 
   // ── Section: Голосования ─────────────────────────────────────────────────
-  const topVoted = topBooksByVotes(books, pollVotes, 10)
   const participation = pollParticipationTimeline(polls)
-  const authorById = Object.fromEntries(authors.map(a => [a.id, a.name]))
   const runnerUps = topRunnerUps(books, polls, pollVotes, 10, runnerUpFilter === 'to_read')
-  const { fastest, slowest } = fastestAndSlowestWins(books, 10)
+  const rivalries = hotRivalries(books, polls, pollVotes)
 
   // ── Section: Участники ───────────────────────────────────────────────────
   const memberActivity = memberActivityData(books, members)
@@ -69,14 +88,6 @@ export default function StatsPage() {
 
         <ChartCard title="Добавлено книг по месяцам" wide>
           <SimpleLineChart data={addedByMonth} xKey="month" yKey="count" xInterval={3} name="Книг" />
-        </ChartCard>
-
-        <ChartCard title="Статусы книг">
-          <DonutChart data={statusCounts} />
-        </ChartCard>
-
-        <ChartCard title="Прочитано по годам">
-          <SimpleBarChart data={readByYear} xKey="year" dataKey="count" refY={20} refLabel="цель" valueLabel="Книг" />
         </ChartCard>
 
         <ChartCard title="Среднее время от добавления до выбора">
@@ -93,10 +104,38 @@ export default function StatsPage() {
           </div>
         </ChartCard>
 
+        {/* Lucky, unlucky, forgotten — side by side on desktop, same height */}
+        <div className="trio-row">
+          <ChartCard title="Погнали" hint="Добавлены — и выбраны в ближайшем же опросе">
+            <RankList rows={lucky.slice(0, 8).map(b => ({
+              key: b.id, title: b.title, author: authorOf(b),
+              value: b.elected_at ? formatMonthYear(b.elected_at) : '',
+            }))} />
+          </ChartCard>
+
+          <ChartCard title="Хромая судьба" hint="Больше всех опросов — и так и не выбраны">
+            <RankList rows={unlucky.map(({ book, lost }) => ({
+              key: book.id, title: book.title, author: authorOf(book), value: lost,
+            }))} />
+          </ChartCard>
+
+          <ChartCard title="Погребённый великан" hint="Дольше всех в очереди без опросов">
+            <RankList rows={buried.map(({ book, since }) => ({
+              key: book.id, title: book.title, author: authorOf(book), value: `с ${formatMonthYear(since)}`,
+            }))} />
+          </ChartCard>
+        </div>
+
       </div>
 
       <SectionTitle>Голосования</SectionTitle>
       <div className="charts-grid">
+
+        {rivalries.length > 0 && (
+          <ChartCard title="Жаркое соперничество" hint="Книги, которые чаще всех встречались в одних опросах" wide>
+            <RivalsCarousel rivalries={rivalries} authorById={authorById} />
+          </ChartCard>
+        )}
 
         <ChartCard title="Участие в голосованиях (по людям)" wide>
           <SimpleLineChart
@@ -105,31 +144,6 @@ export default function StatsPage() {
             tooltipLabelFormatter={l => `Голосование ${String(l)}`}
             tooltipFormatter={(v: number) => [v, 'Человек']}
           />
-        </ChartCard>
-
-        <ChartCard title="Самые популярные книги (все голосования)" wide>
-          <HBarChart
-            data={topVoted.map(x => ({ name: x.book.title, votes: x.totalVotes }))}
-            dataKey="votes" valueLabel="Голосов"
-          />
-        </ChartCard>
-
-        <ChartCard title="Были выбраны быстрее всех">
-          {fastest.map(({ book, days }) => (
-            <div key={book.id} className="speed-row">
-              <span className="speed-title">{book.title}</span>
-              <span className="speed-days">{days} дн.</span>
-            </div>
-          ))}
-        </ChartCard>
-
-        <ChartCard title="Дольше всех ждали выбора">
-          {slowest.map(({ book, days }) => (
-            <div key={book.id} className="speed-row">
-              <span className="speed-title">{book.title}</span>
-              <span className="speed-days">{days} дн.</span>
-            </div>
-          ))}
         </ChartCard>
 
         <ChartCard title="Вторые места" wide>
