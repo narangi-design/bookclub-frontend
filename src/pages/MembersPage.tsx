@@ -1,7 +1,7 @@
 import './MembersPage.scss'
 import { Link } from 'react-router-dom'
 import { useBooks, useMembers, usePageTitle } from '@/hooks'
-import { memberName } from '@/utils'
+import { memberName, plural } from '@/utils'
 
 export default function MembersPage() {
   usePageTitle('Участники элитного книжного клуба')
@@ -28,7 +28,7 @@ export default function MembersPage() {
             <div className="usp-info">
               <div className="usp-name">{displayName}</div>
               <div className="usp-meta">
-                <span>{added} {bookWord(added)}</span>
+                <span>{added} {plural(added, ['книга', 'книги', 'книг'])}</span>
                 {read > 0 && <span>{read} прочитано</span>}
               </div>
             </div>
@@ -37,12 +37,4 @@ export default function MembersPage() {
       </div>
     </div>
   )
-}
-
-function bookWord(n: number) {
-  const m = n % 10, c = n % 100
-  if (c >= 11 && c <= 14) return 'книг'
-  if (m === 1) return 'книга'
-  if (m >= 2 && m <= 4) return 'книги'
-  return 'книг'
 }

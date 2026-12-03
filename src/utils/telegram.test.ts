@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildEntityTree } from '@/utils'
+import { buildEntityTree } from './telegram'
 
 describe('buildEntityTree', () => {
   it('returns plain text when there are no entities', () => {

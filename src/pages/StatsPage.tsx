@@ -4,7 +4,7 @@ import {
   memberActivityData,
   booksAddedByMonth, avgDaysToElect, medianDaysToElect,
   pollParticipationTimeline, topRunnerUps, hotRivalries,
-  luckyBooks, unluckyBooks, buriedBooks, formatMonthYear,
+  luckyBooks, unluckyBooks, buriedBooks, formatMonthYear, plural,
 } from '@/utils'
 import RivalsCarousel from '@/components/layout/RivalsCarousel'
 import type { Book } from '@/types'
@@ -93,14 +93,14 @@ export default function StatsPage() {
         <ChartCard title="Среднее время от добавления до выбора">
           <div className="big-stat">
             <span className="big-stat-number">{avgDays}</span>
-            <span className="big-stat-label">дней</span>
+            <span className="big-stat-label">{plural(avgDays, ['день', 'дня', 'дней'])}</span>
           </div>
         </ChartCard>
 
         <ChartCard title="Медианное время от добавления до выбора">
           <div className="big-stat">
             <span className="big-stat-number">{medianDays}</span>
-            <span className="big-stat-label">дней</span>
+            <span className="big-stat-label">{plural(medianDays, ['день', 'дня', 'дней'])}</span>
           </div>
         </ChartCard>
 

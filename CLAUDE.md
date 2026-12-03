@@ -19,7 +19,7 @@ npm test          # vitest (watch mode)
 npm run test:ui   # vitest with the browser UI
 ```
 
-Run all tests once (no watch): `npx vitest run`. Single file: `npx vitest run src/utils/index.test.ts`. Test files: `src/utils/index.test.ts`, `src/utils/entities.test.ts`.
+Run all tests once (no watch): `npx vitest run`. Single file: `npx vitest run src/utils/polls.test.ts`. Tests sit next to each utils module (`src/utils/<module>.test.ts`), sharing fixtures from `src/utils/testFixtures.ts`.
 
 **Production** is this VPS (see the root `../CLAUDE.md`): the `frontend` service of the `docker compose` stack builds the bundle in a Node stage and serves `dist/` from an nginx container (`nginx.conf`, SPA fallback to `index.html`); host nginx in front of it serves `https://bookclub.narangi.design`, which also proxies `/api` and `/covers` to the api. Deploy: `cd .. && docker compose build frontend && docker compose up -d frontend`.
 
@@ -49,7 +49,7 @@ Telegram login has two paths into the same `/api/auth/telegram-login` flow, both
 
 ### Computation lives in utils, not components
 
-[src/utils/index.ts](src/utils/index.ts) holds all data-shaping/aggregation functions consumed by chart and stat components (grouping by year/month, top-N rankings, poll-competitiveness ratios, sankey/treemap/sunburst/radar shaping, etc.). Chart components in `src/components/charts/` are thin: they take already-shaped data and render Recharts primitives. When adding a new chart, add its data function to `utils/index.ts` (with a unit test) rather than computing inline in the component.
+[src/utils/](src/utils/) holds all data-shaping/aggregation functions consumed by chart and stat components, one module per topic: `polls.ts` (votes, stages, runner-ups, lucky/unlucky/buried books), `books.ts` (per-year/month/country breakdowns, time to election, a book's history, treemap/radar shaping), `members.ts`, `rivalries.ts`, `awards.ts` (Книга года / Антикнига года podiums), `telegram.ts` (recommendation entity trees), `format.ts` (dates, member names, `plural` for Russian number agreement — use it instead of hardcoding «книг»/«голосов» next to a number), `common.ts` (`groupBy`, `year`). [index.ts](src/utils/index.ts) only re-exports them, so everything imports from `@/utils`. Chart components in `src/components/charts/` are thin: they take already-shaped data and render Recharts primitives. When adding a new chart, add its data function to the matching module (with a unit test in its `.test.ts`) rather than computing inline in the component.
 
 ### Charts
 
@@ -57,7 +57,7 @@ All charts go through Recharts, centralized in [src/components/charts/index.tsx]
 
 ### Poll structure (two-stage runoffs)
 
-A `Poll` has `stage` (1 or 2) and `parent_poll_id` (null for stage 1, pointing at the stage-1 poll for a stage-2 runoff). The frontend joins these client-side — there's no backend join: a two-round poll is displayed as one session on `/polls`, and the winner is read from the runoff's `winner_book_id` if present, else the stage-1 poll's. See `sortedPolls`, `topRunnerUps`, and `sankeyNominationData` in `utils/index.ts` for how stage/parent relationships are traversed.
+A `Poll` has `stage` (1 or 2) and `parent_poll_id` (null for stage 1, pointing at the stage-1 poll for a stage-2 runoff). The frontend joins these client-side — there's no backend join: a two-round poll is displayed as one session on `/polls`, and the winner is read from the runoff's `winner_book_id` if present, else the stage-1 poll's. See `sortedPolls`, `topRunnerUps`, and `sankeyNominationData` in `utils/polls.ts` for how stage/parent relationships are traversed.
 
 ### Routing & path alias
 

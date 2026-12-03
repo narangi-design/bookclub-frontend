@@ -1,6 +1,6 @@
 import './PollCard.scss'
 import { useState } from 'react'
-import { formatDate, pollVotesToEntries } from '@/utils'
+import { formatDate, plural, pollVotesToEntries } from '@/utils'
 import type { Book, Poll, PollVote } from '@/types'
 import VoteRounds from '@/components/layout/VoteRounds'
 
@@ -57,8 +57,8 @@ export default function PollCard({ stage1, stage2, winner_book_id, bookById, aut
       {isOpen && (
         <div className="poll-card-body">
           <span className="poll-card-meta">
-            {stage1.total_voters != null && <>{stage1.total_voters} человек голосовало · </>}
-            Выбор из {totalCandidates} книг
+            {stage1.total_voters != null && <>{stage1.total_voters} {plural(stage1.total_voters, ['человек голосовал', 'человека голосовало', 'человек голосовало'])} · </>}
+            Выбор из {totalCandidates} {plural(totalCandidates, ['книги', 'книг', 'книг'])}
           </span>
           <VoteRounds
             rounds={[

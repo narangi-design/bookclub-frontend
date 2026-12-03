@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useBooks, useAuthors, useAwardVotes, usePageTitle } from '@/hooks'
 import FilterBar from '@/components/layout/FilterBar'
 import SearchBar from '@/components/layout/SearchBar'
+import { plural } from '@/utils'
 
 type Filter = 'all' | 'read' | 'unread'
 
@@ -72,7 +73,7 @@ export default function AuthorsPage() {
               {awardYears.length > 0 && (
                 <span className="aup-award">★ {awardYears.join(', ')}</span>
               )}
-              <span className="aup-books">{total} {bookWord(total)}</span>
+              <span className="aup-books">{total} {plural(total, ['книга', 'книги', 'книг'])}</span>
               {readCount > 0 && (
                 <span className="aup-read">{readCount} прочитано</span>
               )}
@@ -82,13 +83,4 @@ export default function AuthorsPage() {
       </div>
     </div>
   )
-}
-
-function bookWord(n: number): string {
-  const mod10 = n % 10
-  const mod100 = n % 100
-  if (mod100 >= 11 && mod100 <= 14) return 'книг'
-  if (mod10 === 1) return 'книга'
-  if (mod10 >= 2 && mod10 <= 4) return 'книги'
-  return 'книг'
 }
