@@ -6,6 +6,7 @@ import { useBooks, useMembers, useAuthors, useMemberVisibility, usePageTitle } f
 import { memberName } from '@/utils'
 import FilterBar from '@/components/layout/FilterBar'
 import SearchBar from '@/components/layout/SearchBar'
+import SearchEmpty from '@/components/layout/SearchEmpty'
 import DiscussionLink from '@/components/layout/DiscussionLink'
 function formatDate(iso: string) {
   const d = new Date(iso)
@@ -22,7 +23,7 @@ const STATUS_ORDER: Record<string, number> = { read: 0, to_read: 1, removed: 2 }
 export default function BooksPage() {
   usePageTitle('Список книг | Элитный книжный клуб')
   const memberVisibility = useMemberVisibility()
-  const { data: books   = [] } = useBooks()
+  const { data: books   = [], isSuccess: booksLoaded } = useBooks()
   const { data: members = [] } = useMembers()
   const { data: authors = [] } = useAuthors()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -102,7 +103,14 @@ export default function BooksPage() {
         }))}
       />
 
-      <div className="table-wrap">
+      {booksLoaded && visible.length === 0 && (
+        <SearchEmpty
+          line="Я такой книги не знаю. Может, её ещё никто не предлагал?"
+          onReset={search ? () => setSearch('') : undefined}
+        />
+      )}
+
+      {visible.length > 0 && <div className="table-wrap">
         <table className="table">
           <thead>
             <tr>
@@ -135,7 +143,7 @@ export default function BooksPage() {
             ))}
           </tbody>
         </table>
-      </div>
+      </div>}
 
       <div className="book-list-mobile">
         {rows.map(({ book, authorNode, memberNode, addedDateStr, electedDateStr }) => (

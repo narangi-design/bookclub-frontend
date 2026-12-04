@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useBooks, useAuthors, useAwardVotes, usePageTitle } from '@/hooks'
 import FilterBar from '@/components/layout/FilterBar'
 import SearchBar from '@/components/layout/SearchBar'
+import SearchEmpty from '@/components/layout/SearchEmpty'
 import { plural } from '@/utils'
 
 type Filter = 'all' | 'read' | 'unread'
@@ -14,7 +15,7 @@ export default function AuthorsPage() {
   const [filter, setFilter] = useState<Filter>('all')
 
   const { data: books = [] } = useBooks()
-  const { data: authors = [] } = useAuthors()
+  const { data: authors = [], isSuccess: authorsLoaded } = useAuthors()
   const { data: awardVotes = [] } = useAwardVotes()
 
   const authorStats = authors.map(author => {
@@ -64,6 +65,13 @@ export default function AuthorsPage() {
           { key: 'unread', label: 'Пока не читали', count: counts.unread },
         ]}
       />
+
+      {authorsLoaded && sorted.length === 0 && (
+        <SearchEmpty
+          line="Я такого автора не знаю. Может, его ещё никто не предлагал?"
+          onReset={search ? () => setSearch('') : undefined}
+        />
+      )}
 
       <div className="aup-list">
         {sorted.map(({ author, total, readCount, awardYears }) => (
