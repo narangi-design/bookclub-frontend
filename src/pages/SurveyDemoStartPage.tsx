@@ -38,7 +38,7 @@ export default function SurveyDemoStartPage() {
       <AwardHero title="Книга года 2026" />
       {/* The demo plays a member who has already answered (the mock picks) */}
       <div className="section">
-        <SurveyAnsweredNote savedAt={savedAt} deadline="2027-01-10T23:59:59+03:00" />
+        <SurveyAnsweredNote savedAt={savedAt} deadline="2027-01-08T23:59:59+03:00" />
       </div>
 
       <form onSubmit={handleSubmit} className="survey-form">
