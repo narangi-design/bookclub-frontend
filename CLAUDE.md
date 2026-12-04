@@ -23,6 +23,8 @@ Run all tests once (no watch): `npx vitest run`. Single file: `npx vitest run sr
 
 **Production** is this VPS (see the root `../CLAUDE.md`): the `frontend` service of the `docker compose` stack builds the bundle in a Node stage and serves `dist/` from an nginx container (`nginx.conf`, SPA fallback to `index.html`); host nginx in front of it serves `https://bookclub.narangi.design`, which also proxies `/api` and `/covers` to the api. Deploy: `cd .. && docker compose build frontend && docker compose up -d frontend`.
 
+Link previews: crawlers don't run JS, so OG meta lives in `index.html` (site-wide card, `public/og-image.png`) and `nginx.conf` swaps in the award's title, description and `public/og-award-2026.png` for `/survey*` and `/awards` via `sub_filter` — the `sub_filter` strings must match `index.html` exactly, so change both together (and the award image/dates for each new year).
+
 `VITE_API_URL`, `VITE_TELEGRAM_BOT_USERNAME`, `VITE_TELEGRAM_BOT_ID` are baked in at build time — in prod they come from the root `../.env` as Docker build args (`FRONTEND_API_URL`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_BOT_ID`), so changing them needs a rebuild. `.env.local` is only for local `npm run dev` (`VITE_API_URL` falls back to `http://localhost:8000`). Unset bot username hides Telegram login (password form only); username set but id unset skips the redirect and shows only the widget popup. Telegram login only works on a domain registered with `@BotFather` via `/setdomain` (`bookclub.narangi.design`) — not on localhost without a tunnel.
 
 ## Architecture
