@@ -23,6 +23,7 @@ import SurveyDemoResultsPage from '@/pages/SurveyDemoResultsPage'
 import RecommendationsPage from '@/pages/RecommendationsPage'
 import AwardsPage from '@/pages/AwardsPage'
 import NotFoundPage from '@/pages/NotFoundPage'
+import SurveyGate from '@/components/survey/SurveyGate'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -67,16 +68,21 @@ export default function App() {
               <Route path="authors/:id" element={<AuthorPage />} />
               <Route path="polls" element={<PollsPage />} />
               <Route path="awards" element={<AwardsPage />} />
-              <Route path="survey/results" element={<SurveyResultsPage />} />
-              <Route path="survey/demo-start" element={<SurveyDemoStartPage />} />
-              <Route path="survey/demo-tiebreak" element={<SurveyDemoTiebreakPage />} />
-              <Route path="survey/demo-results" element={<SurveyDemoResultsPage />} />
+              {/* hidden behind Клубный камень's "coming soon" until /survey_start opens it */}
+              <Route element={<SurveyGate />}>
+                <Route path="survey/results" element={<SurveyResultsPage />} />
+                <Route path="survey/demo-start" element={<SurveyDemoStartPage />} />
+                <Route path="survey/demo-tiebreak" element={<SurveyDemoTiebreakPage />} />
+                <Route path="survey/demo-results" element={<SurveyDemoResultsPage />} />
+                <Route element={<PrivateRoute />}>
+                  <Route path="survey" element={<SurveyPage />} />
+                </Route>
+              </Route>
               <Route element={<PrivateRoute />}>
                 <Route path="members" element={<MembersPage />} />
                 <Route path="members/:id" element={<MemberPage />} />
                 <Route path="stats" element={<StatsPage />} />
                 <Route path="recommendations" element={<RecommendationsPage />} />
-                <Route path="survey" element={<SurveyPage />} />
               </Route>
               <Route path="*" element={<NotFoundPage />} />
             </Route>

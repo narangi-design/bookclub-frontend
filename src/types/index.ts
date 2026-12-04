@@ -63,6 +63,7 @@ export interface SurveyMeta {
   year: number
   deadline: string           // ISO datetime string
   candidate_count: number
+  opened_at: string | null   // null until the bot's /survey_start opens the survey
   is_closed: boolean
 }
 

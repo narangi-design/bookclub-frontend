@@ -48,7 +48,8 @@ export function useAuthors() {
 }
 
 export function useSurveyMeta() {
-  return useQuery({ queryKey: ['surveyMeta'], queryFn: fetchSurveyMeta })
+  // always rechecked on mount: whether the survey is open can change any moment (/survey_start)
+  return useQuery({ queryKey: ['surveyMeta'], queryFn: fetchSurveyMeta, staleTime: 0 })
 }
 
 export function useSurveyCandidates() {

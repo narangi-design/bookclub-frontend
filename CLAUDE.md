@@ -63,7 +63,7 @@ A `Poll` has `stage` (1 or 2) and `parent_poll_id` (null for stage 1, pointing a
 
 ### Routing & path alias
 
-React Router v7, routes declared in [App.tsx](src/App.tsx). Unknown paths hit the `*` route ([NotFoundPage](src/pages/NotFoundPage.tsx)); a book/author/member id that doesn't exist renders the same [NotFound](src/components/layout/NotFound.tsx) (Клубный камень, the club mascot from `src/assets/mascot/`, speaking in the first person) — only once that list has loaded, so a real one never flashes «not found». `@/` is aliased to `src/` in both `vite.config.ts` and `tsconfig.app.json` — use it for all internal imports.
+React Router v7, routes declared in [App.tsx](src/App.tsx). Unknown paths hit the `*` route ([NotFoundPage](src/pages/NotFoundPage.tsx)); a book/author/member id that doesn't exist renders the same [NotFound](src/components/layout/NotFound.tsx) (Клубный камень, the club mascot from `src/assets/mascot/`, speaking in the first person) — only once that list has loaded, so a real one never flashes «not found». `/survey` and everything under it sit behind [SurveyGate](src/components/survey/SurveyGate.tsx): until the bot's `/survey_start` opens the year's survey (`SurveyMeta.opened_at`), Клубный камень says it's coming instead. `@/` is aliased to `src/` in both `vite.config.ts` and `tsconfig.app.json` — use it for all internal imports.
 
 ### Styles
 
