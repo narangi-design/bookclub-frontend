@@ -51,7 +51,7 @@ export const DEMO_ROUND_ONE_RESPONSE: SurveyResponse = {
 }
 
 export const DEMO_TIEBREAK: Tiebreak = {
-  deadline: '2027-01-12T23:59:59+00:00',
+  deadline: '2027-01-12T23:59:59+03:00',
   candidate_book_ids: [3, 1, 4],
   resolved: false,
 }

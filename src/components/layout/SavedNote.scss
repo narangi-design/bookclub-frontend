@@ -1,0 +1,28 @@
+.saved-note {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--forest);
+  text-wrap: balance;
+
+  &::before {
+    content: '✓';
+    margin-right: var(--sp-2);
+  }
+
+  &--pending {
+    color: var(--color-text-muted);
+
+    &::before {
+      content: none;
+    }
+  }
+
+  &--error {
+    color: var(--wine);
+
+    &::before {
+      content: none;
+    }
+  }
+}

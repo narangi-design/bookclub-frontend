@@ -26,6 +26,17 @@
   margin-top: var(--sp-2);
 }
 
+// A line under a question's heading saying what to do; sits close to the
+// heading (pulls up into its bottom margin) and keeps that margin below itself
+.survey-hint {
+  margin: calc(-1 * var(--sp-2)) 0 var(--sp-5);
+  color: var(--color-text-muted);
+}
+
+.survey-answered {
+  margin-top: var(--sp-2);
+}
+
 .survey-textarea {
   width: 100%;
   padding: var(--sp-3);
@@ -63,16 +74,12 @@
   }
 }
 
-.survey-saved {
-  margin-top: var(--sp-2);
-  color: var(--forest);
-  font-size: var(--text-sm);
-}
-
-.survey-error {
-  margin-top: var(--sp-2);
-  color: var(--wine);
-  font-size: var(--text-sm);
+// The button and its result side by side (wrapping under it on a narrow phone)
+.survey-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
 }
 
 // h2 over the read-only answers, whose parts are h3s

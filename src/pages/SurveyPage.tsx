@@ -6,12 +6,14 @@ import { useAuth } from '@/context/AuthContext'
 import {
   usePageTitle, useAuthors, useAwardEvents,
   useSurveyMeta, useSurveyCandidates, useSurveyResponse, useSubmitSurveyResponse,
-  useTiebreak, useTiebreakVote, useSubmitTiebreakVote,
+  useTiebreak, useTiebreakVote, useSubmitTiebreakVote, useSaveStatus,
 } from '@/hooks'
 import BookMultiSelect from '@/components/survey/BookMultiSelect'
 import BookSingleSelect from '@/components/survey/BookSingleSelect'
 import RangeSlider from '@/components/survey/RangeSlider'
 import TiebreakPanel from '@/components/survey/TiebreakPanel'
+import SavedNote, { SaveStatusNote } from '@/components/layout/SavedNote'
+import { formatLongDate } from '@/utils'
 
 interface TiebreakBlockProps {
   tiebreak: Tiebreak
@@ -31,6 +33,7 @@ function TiebreakBlock({ tiebreak, candidates, authorById }: TiebreakBlockProps)
 function TiebreakVoteForm({ tiebreak, candidates, authorById, initialBookId }: TiebreakBlockProps & { initialBookId: number | null }) {
   const submit = useSubmitTiebreakVote()
   const [selected, setSelected] = useState<number | null>(initialBookId)
+  const save = useSaveStatus(initialBookId !== null ? 'saved' : 'idle')
 
   const books = candidates.filter(b => tiebreak.candidate_book_ids.includes(b.id))
 
@@ -38,12 +41,12 @@ function TiebreakVoteForm({ tiebreak, candidates, authorById, initialBookId }: T
     <TiebreakPanel
       deadline={tiebreak.deadline}
       bookCount={books.length}
-      saved={selected !== null && !submit.isPending && !submit.isError}
+      status={save.status}
     >
       <BookSingleSelect
         books={books}
         selectedId={selected}
-        onChange={id => { setSelected(id); submit.mutate(id) }}
+        onChange={id => { setSelected(id); save.run(submit.mutateAsync(id)) }}
         authorById={authorById}
       />
     </TiebreakPanel>
@@ -56,10 +59,24 @@ interface SurveyFormProps {
   candidateCount: number
   deadline: string
   initial: SurveyResponse
+  /** When the member last saved an answer — the live value, so it updates after a save */
+  savedAt: string | null
 }
 
-function SurveyForm({ candidates, authorById, candidateCount, deadline, initial }: SurveyFormProps) {
+/** "You've already answered" when there's a saved answer, else the invitation */
+export function SurveyAnsweredNote({ savedAt, deadline }: { savedAt: string | null; deadline: string }) {
+  return savedAt ? (
+    <SavedNote className="survey-answered">
+      Твой ответ сохранён {formatLongDate(savedAt)}. Можно поменять его до {formatLongDate(deadline)}.
+    </SavedNote>
+  ) : (
+    <p className="survey-hero-text">Отвечай и меняй ответ сколько угодно раз до {formatLongDate(deadline)}.</p>
+  )
+}
+
+function SurveyForm({ candidates, authorById, candidateCount, deadline, initial, savedAt }: SurveyFormProps) {
   const submitResponse = useSubmitSurveyResponse()
+  const save = useSaveStatus()
   const [favoriteIds, setFavoriteIds] = useState<number[]>(initial.favorite_book_ids)
   const [leastFavoriteIds, setLeastFavoriteIds] = useState<number[]>(initial.least_favorite_book_ids)
   const [booksReadCount, setBooksReadCount] = useState<number | null>(initial.books_read_count)
@@ -67,28 +84,30 @@ function SurveyForm({ candidates, authorById, candidateCount, deadline, initial 
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    submitResponse.mutate({
+    save.run(submitResponse.mutateAsync({
       favorite_book_ids: favoriteIds,
       least_favorite_book_ids: leastFavoriteIds,
       books_read_count: booksReadCount,
       open_text: openText.trim() || null,
-    })
+    }))
   }
 
   return (
     <>
       <div className="section">
-        <p className="survey-hero-text">Отвечай и меняй ответ сколько угодно раз до {new Date(deadline).toLocaleDateString('ru-RU')}.</p>
+        <SurveyAnsweredNote savedAt={savedAt} deadline={deadline} />
       </div>
 
       <form onSubmit={handleSubmit} className="survey-form">
         <section className="section">
           <h2 className="section-title">Любимые книги года</h2>
+          <p className="survey-hint">Выбирай все книги, которые запали тебе в душу в этом году</p>
           <BookMultiSelect books={candidates} selectedIds={favoriteIds} onChange={setFavoriteIds} authorById={authorById} />
         </section>
 
         <section className="section">
           <h2 className="section-title">Нелюбимые книги года</h2>
+          <p className="survey-hint">Жми на все книги, которые неплохо было бы никогда не читать</p>
           <BookMultiSelect books={candidates} selectedIds={leastFavoriteIds} onChange={setLeastFavoriteIds} authorById={authorById} />
         </section>
 
@@ -112,11 +131,10 @@ function SurveyForm({ candidates, authorById, candidateCount, deadline, initial 
           />
         </section>
 
-        <button type="submit" className="survey-submit" disabled={submitResponse.isPending}>
-          {submitResponse.isPending ? 'Сохраняем…' : 'Сохранить ответ'}
-        </button>
-        {submitResponse.isSuccess && <p className="survey-saved">Ответ сохранён</p>}
-        {submitResponse.isError && <p className="survey-error">Не удалось сохранить — попробуй ещё раз</p>}
+        <div className="survey-actions">
+          <button type="submit" className="survey-submit" disabled={save.status === 'saving'}>Сохранить ответ</button>
+          <SaveStatusNote status={save.status} saved="Ответ сохранён" error="Не удалось сохранить — попробуй ещё раз" />
+        </div>
       </form>
     </>
   )
@@ -217,7 +235,7 @@ export default function SurveyPage() {
           meta.is_closed (a pure deadline check) says, since a tiebreak only
           ever gets created by finalizing round 1. */}
       {!meta.is_closed && !openTiebreak && response !== undefined && (
-        <SurveyForm candidates={candidates} authorById={authorById} candidateCount={meta.candidate_count} deadline={meta.deadline} initial={response} />
+        <SurveyForm candidates={candidates} authorById={authorById} candidateCount={meta.candidate_count} deadline={meta.deadline} initial={response} savedAt={response.updated_at ?? null} />
       )}
 
       {(meta.is_closed || openTiebreak) && response !== undefined && (

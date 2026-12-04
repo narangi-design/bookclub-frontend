@@ -71,6 +71,8 @@ export interface SurveyResponse {
   least_favorite_book_ids: number[]
   books_read_count: number | null
   open_text: string | null
+  /** When the member last saved it (ISO); null if they haven't answered yet. Only in GET responses. */
+  updated_at?: string | null
 }
 
 /** The year's "Книга года" second round (the anti-award never has one) */

@@ -8,6 +8,7 @@ import { useAuth } from '@/context/AuthContext'
 import type { MemberVisibility, SurveyResponse } from '@/types'
 
 export { usePageTitle } from './usePageTitle'
+export { useSaveStatus, type SaveStatus } from './useSaveStatus'
 
 export function useMemberVisibility(): MemberVisibility {
   const { hasToken } = useAuth()
