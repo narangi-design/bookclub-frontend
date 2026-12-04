@@ -3,9 +3,8 @@ import type { AwardVote, Book } from '@/types'
 import AwardCard from '@/components/dashboard/AwardCard'
 import AntiAwardSection from '@/components/survey/AntiAwardSection'
 import OpenTextCloud from '@/components/survey/OpenTextCloud'
-import StatNumberCard from '@/components/layout/StatNumberCard'
+import YearNominations from '@/components/survey/YearNominations'
 import { DecorFinale, EngravedDivider } from '@/components/survey/AwardDecor'
-import { plural } from '@/utils'
 
 interface Props {
   year: number
@@ -23,8 +22,9 @@ interface Props {
 
 /**
  * One year's results, in the same order wherever they appear (the awards
- * catalog, the current year's results page, the demo): the award, stats,
- * the anti-award, the open texts. Meant to sit inside an .award-decor page.
+ * catalog, the current year's results page, the demo): the award, the
+ * nominations and numbers, the anti-award, the open texts. Meant to sit
+ * inside an .award-decor page.
  */
 export default function AwardYearResults({
   year, votes, books, authorById, totalVoters, avgBooksRead, openTexts, awardPending,
@@ -38,28 +38,13 @@ export default function AwardYearResults({
       )}
 
       <EngravedDivider />
-      <div className="stats-row award-year-stats">
-        <StatNumberCard
-          value={votes.length}
-          label={`${plural(votes.length, ['Книгу', 'Книги', 'Книг'])} клуб прочитал в этом году`}
-        />
-        {totalVoters != null && (
-          <StatNumberCard
-            value={totalVoters}
-            label={plural(totalVoters, [
-              'Член клуба принял участие в премии',
-              'Члена клуба приняли участие в премии',
-              'Членов клуба приняли участие в премии',
-            ])}
-          />
-        )}
-        {avgBooksRead != null && (
-          <StatNumberCard
-            value={avgBooksRead.toLocaleString('ru-RU')}
-            label={`${plural(avgBooksRead, ['Книгу', 'Книги', 'Книг'])} в среднем читает человек в клубе`}
-          />
-        )}
-      </div>
+      <YearNominations
+        year={year}
+        votes={votes}
+        authorById={authorById}
+        totalVoters={totalVoters}
+        avgBooksRead={avgBooksRead}
+      />
 
       {hasAntiAward && (
         <>

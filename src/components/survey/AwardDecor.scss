@@ -92,17 +92,10 @@ $spark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBo
     color: var(--color-text-muted);
   }
 
-  // ── Section titles: the bead from the engraved divider's ends ────────────
-  // (sizes come from the global heading scale in index.scss)
-  .section-title::before,
-  .subsection-title::before {
-    content: '';
-    display: inline-block;
-    width: 0.55em;
-    height: 0.55em;
-    margin-right: 0.45em;
-    vertical-align: 0.1em;
-    background: url('@/assets/award/engraved-bead.png') center / contain no-repeat;
+  // ── Nominations: a spark before each nomination's name ───────────────────
+  .yn-name::before {
+    @include spark(11px, var(--amber-light));
+    flex: none;
   }
 
   // ── Vote bars: a spark marks where the wine (winner) bar ends ───────────
