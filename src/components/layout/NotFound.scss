@@ -1,0 +1,62 @@
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  // the screen's full height (less the phone's bottom nav), so the stone
+  // sits in the middle of the viewport
+  box-sizing: border-box;
+  min-height: 100dvh;
+  text-align: center;
+
+  @media (max-width: 639px) {
+    min-height: calc(100dvh - 60px);
+  }
+}
+
+.not-found-stone {
+  width: min(55vw, 200px);
+  height: auto;
+  margin-bottom: var(--sp-6);
+}
+
+.not-found-line {
+  max-width: 28ch;
+  text-wrap: balance;
+}
+
+.not-found-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3) var(--sp-5);
+  align-items: center;
+}
+
+.not-found-link {
+  font-weight: 600;
+  color: var(--wine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(133, 43, 56, 0.35);
+
+  &:hover {
+    color: var(--ultra-dark-wine);
+  }
+}
+
+// the main way out: a filled button, like the survey's
+.not-found-back {
+  padding: var(--sp-3) var(--sp-6);
+  border: none;
+  background: var(--color-accent);
+  color: var(--color-surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition-base);
+
+  &:hover {
+    background: var(--color-accent-hover);
+  }
+}

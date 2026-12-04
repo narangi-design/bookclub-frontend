@@ -4,6 +4,7 @@ import { useBooks, useMembers, useAuthors, usePolls, usePollVotes, useAwardVotes
 import { useAuth } from '@/context/AuthContext'
 import { formatDate, pollRootAppearances, buildBookHistory, memberName } from '@/utils'
 import CoverImage from '@/components/layout/CoverImage'
+import NotFound from '@/components/layout/NotFound'
 import BookTimeline from '@/components/layout/BookTimeline'
 
 const STATUS_LABEL: Record<string, string> = {
@@ -18,7 +19,7 @@ export default function BookPage() {
 
   const { isAuthed } = useAuth()
   const memberVisibility = useMemberVisibility()
-  const { data: books = [] } = useBooks()
+  const { data: books = [], isSuccess: booksLoaded } = useBooks()
   const { data: members = [] } = useMembers()
   const { data: authors = [] } = useAuthors()
   const { data: polls = [] } = usePolls()
@@ -42,9 +43,10 @@ export default function BookPage() {
 
   const award = awardVotes.find(v => v.book_id === bookId && v.is_winner)
 
-  usePageTitle(book ? `«${book.title}», ${author?.name} | ${STATUS_LABEL[book.status]}` : '')
+  usePageTitle(book ? `«${book.title}», ${author?.name} | ${STATUS_LABEL[book.status]}` : booksLoaded ? 'Книга не найдена' : '')
 
-  if (!book) return <div className="page"><p className="bp-not-found">Книга не найдена</p></div>
+  // (nothing until the books have loaded, so an existing book never flashes "not found")
+  if (!book) return booksLoaded ? <NotFound line="Я такой книги не знаю. Может, её ещё не добавили?" /> : null
   
   return (
     <div className="page">

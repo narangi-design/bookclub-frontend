@@ -3,20 +3,21 @@ import { useParams, Link } from 'react-router-dom'
 import { useBooks, useMembers, useAuthors, useRecommendations, usePageTitle } from '@/hooks'
 import { memberName } from '@/utils'
 import BookCardList from '@/components/layout/BookCardList'
+import NotFound from '@/components/layout/NotFound'
 import RecommendationCard from '@/components/recommendations/RecommendationCard'
 
 export default function MemberPage() {
   const { id } = useParams<{ id: string }>()
   const memberId = Number(id)
 
-  const { data: members = [] } = useMembers()
+  const { data: members = [], isSuccess: membersLoaded } = useMembers()
   const { data: books   = [] } = useBooks()
   const { data: authors = [] } = useAuthors()
   const { data: recommendations = [] } = useRecommendations()
 
   const member = members.find(u => u.id === memberId)
-  usePageTitle(`${member ? memberName(member) : undefined} | История заявок`)
-  if (!member) return <div className="page"><p className="up-not-found">Участник не найден</p></div>
+  usePageTitle(member ? `${memberName(member)} | История заявок` : membersLoaded ? 'Участник не найден' : '')
+  if (!member) return membersLoaded ? <NotFound line="Я такого участника не знаю." /> : null
 
   const displayName = memberName(member)
   const authorById = Object.fromEntries(authors.map(a => [a.id, a.name]))

@@ -22,6 +22,7 @@ import SurveyDemoTiebreakPage from '@/pages/SurveyDemoTiebreakPage'
 import SurveyDemoResultsPage from '@/pages/SurveyDemoResultsPage'
 import RecommendationsPage from '@/pages/RecommendationsPage'
 import AwardsPage from '@/pages/AwardsPage'
+import NotFoundPage from '@/pages/NotFoundPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -77,6 +78,7 @@ export default function App() {
                 <Route path="recommendations" element={<RecommendationsPage />} />
                 <Route path="survey" element={<SurveyPage />} />
               </Route>
+              <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
         </BrowserRouter>

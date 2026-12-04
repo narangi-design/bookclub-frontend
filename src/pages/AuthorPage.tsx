@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import type { Book } from '@/types'
 import { useBooks, useAuthors, useMembers, usePollVotes, useAwardVotes, useMemberVisibility, usePageTitle } from '@/hooks'
 import BookCardList from '@/components/layout/BookCardList'
+import NotFound from '@/components/layout/NotFound'
 import { memberName } from '@/utils'
 
 export default function AuthorPage() {
@@ -11,7 +12,7 @@ export default function AuthorPage() {
   const authorId = Number(id)
 
   const { data: books = [] } = useBooks()
-  const { data: authors = [] } = useAuthors()
+  const { data: authors = [], isSuccess: authorsLoaded } = useAuthors()
   const { data: members = [] } = useMembers()
   const { data: pollVotes = [] } = usePollVotes()
   const { data: awardVotes = [] } = useAwardVotes()
@@ -19,8 +20,8 @@ export default function AuthorPage() {
   const memberById = Object.fromEntries(members.map(m => [m.id, memberName(m)]))
 
   const author = authors.find(a => a.id === authorId)
-  usePageTitle(`${author?.name} | Что мы читаем`)
-  if (!author) return <div className="page"><p className="ap-not-found">Автор не найден</p></div>
+  usePageTitle(author ? `${author.name} | Что мы читаем` : authorsLoaded ? 'Автор не найден' : '')
+  if (!author) return authorsLoaded ? <NotFound line="Я такого автора не знаю." /> : null
 
   const authorBooks = books.filter(b => b.author_id === authorId)
   const readBooks = authorBooks.filter(b => b.status === 'read')
