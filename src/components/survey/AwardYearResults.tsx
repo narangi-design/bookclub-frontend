@@ -22,7 +22,7 @@ interface Props {
 
 /**
  * One year's results, in the same order wherever they appear (the awards
- * catalog, the current year's results page, the demo): the award, the
+ * catalog, the current year's results page): the award, the
  * nominations and numbers, the anti-award, the open texts. Meant to sit
  * inside an .award-decor page.
  */

@@ -64,7 +64,7 @@ interface SurveyFormProps {
 }
 
 /** "You've already answered" when there's a saved answer, else the invitation */
-export function SurveyAnsweredNote({ savedAt, deadline }: { savedAt: string | null; deadline: string }) {
+function SurveyAnsweredNote({ savedAt, deadline }: { savedAt: string | null; deadline: string }) {
   return savedAt ? (
     <SavedNote className="survey-answered">
       Твой ответ сохранён {formatLongDate(savedAt)}. Можно поменять его до {formatLongDate(deadline)}.
@@ -140,7 +140,7 @@ function SurveyForm({ candidates, authorById, candidateCount, deadline, initial,
   )
 }
 
-export function SurveyReadOnly({ candidates, authorById, response }: { candidates: Book[]; authorById: Record<number, string>; response: SurveyResponse }) {
+function SurveyReadOnly({ candidates, authorById, response }: { candidates: Book[]; authorById: Record<number, string>; response: SurveyResponse }) {
   const hasAnyResponse = response.favorite_book_ids.length > 0
     || response.least_favorite_book_ids.length > 0
     || response.books_read_count != null
