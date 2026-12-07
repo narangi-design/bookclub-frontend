@@ -35,6 +35,20 @@ export interface Poll {
   total_voters: number | null
 }
 
+/** GET /api/club-status — the current book is the most recently elected one */
+export interface ClubStatus {
+  current_book: {
+    id: number
+    title: string
+    author_id: number | null
+    author_name: string | null
+    elected_at: string
+    elected_poll_id: number | null
+  } | null
+  /** choosing: a poll after the current book is still open; unknown: a later poll ended without a winner, or nothing elected yet */
+  state: 'reading' | 'choosing' | 'unknown'
+}
+
 export interface PollVote {
   id: number
   poll_id: number

@@ -1,10 +1,13 @@
-import type { Member, Book, Poll, PollVote, AwardVote, AwardEvent, Author, SurveyMeta, SurveyResponse, Tiebreak, Recommendation } from '@/types'
+import type { ClubStatus, Member, Book, Poll, PollVote, AwardVote, AwardEvent, Author, SurveyMeta, SurveyResponse, Tiebreak, Recommendation } from '@/types'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 const TOKEN_KEY = 'bookclub_token'
 
+// Every helper throws on a non-OK response: an error body ({ detail }) must
+// never land in the query cache as if it were data
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`)
+  if (!res.ok) throw new Error(`${res.status}`)
   return res.json()
 }
 
@@ -38,6 +41,11 @@ export function fetchRecommendations(): Promise<Recommendation[]> {
 
 export function fetchBooks(): Promise<Book[]> {
   return get('/api/books')
+}
+
+/** The current book and what the club is doing now — the api's one definition */
+export function fetchClubStatus(): Promise<ClubStatus> {
+  return get('/api/club-status')
 }
 
 export function fetchPolls(): Promise<Poll[]> {

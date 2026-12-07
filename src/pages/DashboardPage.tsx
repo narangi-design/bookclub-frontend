@@ -1,6 +1,6 @@
 import './DashboardPage.scss'
 import { Link } from 'react-router-dom'
-import { useBooks, useMembers, useAwardVotes, useAwardEvents, useAuthors, useMemberVisibility, usePageTitle } from '@/hooks'
+import { useBooks, useClubStatus, useMembers, useAwardVotes, useAwardEvents, useAuthors, useMemberVisibility, usePageTitle } from '@/hooks'
 import { memberName, plural, formatDate, firstElectedAt, queueYears, monthYearGen, countsOf, isActive } from '@/utils'
 import AwardCard from '@/components/dashboard/AwardCard'
 import CurrentBook from '@/components/dashboard/CurrentBook'
@@ -18,6 +18,7 @@ export default function DashboardPage() {
   const { data: awardVotes  = [] } = useAwardVotes()
   const { data: awardEvents = [] } = useAwardEvents()
   const { data: authors     = [] } = useAuthors()
+  const { data: clubStatus }        = useClubStatus()
 
   const authorById = Object.fromEntries(authors.map(a => [a.id, a.name]))
   const memberById = Object.fromEntries(members.map(m => [m.id, m]))
@@ -33,10 +34,10 @@ export default function DashboardPage() {
   const byElected = readBooks
     .filter(b => b.elected_at !== null)
     .sort((a, b) => (b.elected_at ?? '').localeCompare(a.elected_at ?? ''))
-  // Current book = most recently elected
-  const currentBook    = byElected[0]
+  // The current book is the api's call (/api/club-status), not recomputed here
+  const currentBook    = books.find(b => b.id === clubStatus?.current_book?.id)
   const currentAddedBy = members.find(u => u.id === currentBook?.added_by_member_id)
-  const recentBooks    = byElected.slice(1, 7)
+  const recentBooks    = byElected.filter(b => b.id !== currentBook?.id).slice(0, 6)
 
   // Only the latest "Книга года" here; all years are on /awards
   const latestAwardYear = awardVotes.length > 0 ? Math.max(...awardVotes.map(v => v.year)) : null

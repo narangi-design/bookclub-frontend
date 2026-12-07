@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-  fetchMembers, fetchBooks, fetchPolls, fetchPollVotes, fetchAwardVotes, fetchAwardEvents, fetchAuthors,
+  fetchMembers, fetchBooks, fetchClubStatus, fetchPolls, fetchPollVotes, fetchAwardVotes, fetchAwardEvents, fetchAuthors,
   fetchSurveyMeta, fetchSurveyCandidates, fetchSurveyResponse, submitSurveyResponse,
   fetchSurveyOpenTexts, fetchTiebreak, fetchTiebreakVote, submitTiebreakVote, fetchRecommendations,
 } from '@/api'
@@ -26,6 +26,10 @@ export function useRecommendations() {
 
 export function useBooks() {
   return useQuery({ queryKey: ['books'], queryFn: fetchBooks })
+}
+
+export function useClubStatus() {
+  return useQuery({ queryKey: ['clubStatus'], queryFn: fetchClubStatus })
 }
 
 export function usePolls() {
