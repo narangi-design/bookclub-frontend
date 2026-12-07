@@ -1,8 +1,8 @@
 import './AwardDecor.scss'
 import type { ReactNode } from 'react'
-import goldStar from '@/assets/award/gold-medal-star.png'
-import divider from '@/assets/award/engraved-divider.png'
-import booksStar from '@/assets/award/books-star-engraved.png'
+import goldStar from '@/assets/award/gold-medal-star.webp'
+import divider from '@/assets/award/engraved-divider.webp'
+import booksStar from '@/assets/award/books-star-engraved.webp'
 
 // Award-page decoration ("gold foil on old paper") for the survey pages: the
 // hero, an engraved divider and a closing vignette. Title and bar sparks are
