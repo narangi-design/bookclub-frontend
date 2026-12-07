@@ -1,17 +1,14 @@
 import '@/components/ui/DataTable.scss'
 import { useState } from 'react'
 import { usePolls, usePollVotes, useBooks, useAuthors, usePageTitle } from '@/hooks'
-import type { Poll } from '@/types'
 import PollCard from '@/components/polls/PollCard'
 import FilterBar from '@/components/layout/FilterBar'
 import Icon from '@/components/ui/Icon'
-import { plural } from '@/utils'
+import { plural, pollSessions, type PollSession } from '@/utils'
 
 type Filter = 'all' | 'one' | 'two'
 
-interface Session {
-  stage1: Poll
-  stage2: Poll | null
+interface Session extends PollSession {
   winner_book_id: number | null
 }
 
@@ -28,17 +25,10 @@ export default function PollsPage() {
 
   const pollIdsWithVotes = new Set(votes.map(v => v.poll_id))
 
-  const stage2ByParent: Record<number, Poll> = {}
-  for (const p of polls.filter(p => p.stage === 2)) {
-    if (p.parent_poll_id != null) stage2ByParent[p.parent_poll_id] = p
-  }
-  const sessions: Session[] = polls
-    .filter(p => p.stage === 1 && pollIdsWithVotes.has(p.id))
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .map(s1 => {
-      const s2 = stage2ByParent[s1.id] ?? null
-      return { stage1: s1, stage2: s2, winner_book_id: s2 ? s2.winner_book_id : s1.winner_book_id }
-    })
+  const sessions: Session[] = pollSessions(polls)
+    .filter(s => pollIdsWithVotes.has(s.stage1.id))
+    .reverse()
+    .map(s => ({ ...s, winner_book_id: s.stage2 ? s.stage2.winner_book_id : s.stage1.winner_book_id }))
 
   const counts = {
     all: sessions.length,

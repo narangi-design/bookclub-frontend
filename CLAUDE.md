@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-A web dashboard for a book club — tracks the current read, voting history, and club statistics across 19 charts. Part of the Book Club project; data comes from a separate `bookclub-api` backend (also consumed by a Telegram bot), so **this repo has no backend code** — all data access goes through `VITE_API_URL`.
+A web dashboard for a book club — tracks the current read, voting history, and club statistics. Part of the Book Club project; data comes from a separate `bookclub-api` backend (also consumed by a Telegram bot), so **this repo has no backend code** — all data access goes through `VITE_API_URL`.
 
 All club content (book titles, member names, UI labels) is in Russian. Match that when adding user-facing strings.
 
@@ -31,9 +31,9 @@ Link previews: crawlers don't run JS, so OG meta lives in `index.html` (site-wid
 
 ### Data flow: api → hooks → components
 
-Every resource (`books`, `polls`, `poll-votes`, `award-votes`, `award-events`, `members`, `authors`) follows a strict three-layer pipeline, each layer in a single `index.ts`/`index.tsx` (not one file per resource):
+Every resource (`books`, `club-status`, `polls`, `poll-votes`, `award-votes`, `award-events`, `members`, `authors`) follows a strict three-layer pipeline, each layer in a single `index.ts`/`index.tsx` (not one file per resource):
 
-- **`src/api/index.ts`** — raw `fetch` wrappers, one function per endpoint (`fetchBooks`, `fetchPolls`, ...). Two helpers underpin them: `get` (public) and `authGet` (attaches `Authorization: Bearer <token>` from `localStorage['bookclub_token']`, throws on non-OK). `members`, `recommendations` and the survey endpoints use `authGet`; everything else is public.
+- **`src/api/index.ts`** — raw `fetch` wrappers, one function per endpoint (`fetchBooks`, `fetchPolls`, ...). Helpers underpin them: `get` (public), `authGet`/`authPut` (attach `Authorization: Bearer <token>` from `localStorage['bookclub_token']`) — all throw on a non-OK response, so an error body never lands in the (persisted) query cache as data. `members`, `recommendations` and the survey endpoints use `authGet`; everything else is public.
 - **`src/hooks/index.ts`** — one TanStack Query hook per fetch function (`useBooks`, `usePolls`, ...), each with a fixed `queryKey`. `useMemberVisibility()` (hidden vs visible — hidden names are drawn as `Hatch`) derives from `useAuth().hasToken`.
 - **Components/pages** consume only the hooks — never call `api/` or `fetch` directly.
 
@@ -55,7 +55,7 @@ Telegram login has two paths into the same `/api/auth/telegram-login` flow, both
 
 ### Charts
 
-All charts go through Recharts, centralized in [src/components/charts/index.tsx](src/components/charts/index.tsx): shared color palette (`diagramColors`, in [theme.ts](src/components/charts/theme.ts) next to it), tooltip style (`TT_STYLE`), and axis/grid presets (`TICK`, `GRID_V/H`, `AXIS`, ...) live at the top of that file — reuse them instead of restyling per-chart so all 19 charts stay visually consistent.
+All charts go through Recharts, centralized in [src/components/charts/index.tsx](src/components/charts/index.tsx): shared color palette (`diagramColors`, in [theme.ts](src/components/charts/theme.ts) next to it), tooltip style (`TT_STYLE`), and axis/grid presets (`TICK`, `GRID_V/H`, `AXIS`, ...) live at the top of that file — reuse them instead of restyling per-chart so all charts stay visually consistent. Only the charts actually on a page live there (`HBarChart`, `SimpleLineChart`, `GroupedBarChart`) — unused ones were removed, add a new one when a page needs it.
 
 ### Poll structure (two-stage runoffs)
 
@@ -86,7 +86,3 @@ One job, one look: before drawing a control, reuse the one that already does tha
 - **`Hatch`** replaces blur for guests; it draws in `currentColor`, so wrap it in the colour of the text it hides.
 - **`VoteBarList`** — the same bars as the award (`AwardBars`): cut corners, winner in wine with the spark.
 - **`Shelf`** — a person's books as spines (`shelfOf` in `utils/people.ts`); a lone book leans on a bookend.
-
-### `gen_authors.cjs`
-
-A standalone one-off Node script (not part of the app build) for normalizing author-name variants in the source data — a large `CANONICAL` lookup table mapping raw/alternate spellings to a canonical "Имя Фамилия" form. Not imported by the frontend; run manually with `node gen_authors.cjs` if regenerating author data.

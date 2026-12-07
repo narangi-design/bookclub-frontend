@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildBookHistory, countryDistribution, booksAddedByMonth, booksAddedByYearStatus, avgDaysToElect, fastestAndSlowestWins, firstElectedAt, queueYears } from './books'
+import { buildBookHistory, booksAddedByMonth, avgDaysToElect, firstElectedAt, queueYears } from './books'
 import { makeBook, makePoll, makeVote, makeAwardVote } from './testFixtures'
 
 describe('avgDaysToElect', () => {
@@ -23,22 +23,6 @@ describe('avgDaysToElect', () => {
   })
 })
 
-describe('countryDistribution', () => {
-  const books = [
-    makeBook({ id: 1, title: 'A', country: 'США' }),
-    makeBook({ id: 2, title: 'B', country: 'США' }),
-    makeBook({ id: 3, title: 'C', country: 'Россия' }),
-    makeBook({ id: 4, title: 'D', country: null }),
-  ]
-
-  it('returns sorted country counts, excluding null', () => {
-    const result = countryDistribution(books)
-    expect(result[0]).toEqual({ country: 'США', count: 2 })
-    expect(result[1]).toEqual({ country: 'Россия', count: 1 })
-    expect(result).toHaveLength(2)
-  })
-})
-
 describe('booksAddedByMonth', () => {
   const books = [
     makeBook({ id: 1, title: 'A', added_at: '2023-03-10' }),
@@ -53,55 +37,6 @@ describe('booksAddedByMonth', () => {
       { month: '2023-03', count: 2 },
       { month: '2023-05', count: 1 },
     ])
-  })
-})
-
-describe('booksAddedByYearStatus', () => {
-  const books = [
-    makeBook({ id: 1, title: 'A', added_at: '2022-01-01', status: 'read' }),
-    makeBook({ id: 2, title: 'B', added_at: '2022-06-01', status: 'to_read' }),
-    makeBook({ id: 3, title: 'C', added_at: '2023-01-01', status: 'removed' }),
-  ]
-
-  it('groups by year and counts each status', () => {
-    const result = booksAddedByYearStatus(books)
-    expect(result).toEqual([
-      { year: '2022', read: 1, to_read: 1, removed: 0 },
-      { year: '2023', read: 0, to_read: 0, removed: 1 },
-    ])
-  })
-})
-
-describe('fastestAndSlowestWins', () => {
-  const books = [
-    makeBook({ id: 1, title: 'Fast', status: 'read', added_at: '2023-01-01', elected_at: '2023-01-11' }), // 10 days
-    makeBook({ id: 2, title: 'Mid',  status: 'read', added_at: '2023-01-01', elected_at: '2023-02-01' }), // 31 days
-    makeBook({ id: 3, title: 'Slow', status: 'read', added_at: '2023-01-01', elected_at: '2023-06-01' }), // 151 days
-    makeBook({ id: 4, title: 'NoDate', status: 'read', added_at: null, elected_at: null }),
-  ]
-
-  it('fastest is sorted ascending by days', () => {
-    const { fastest } = fastestAndSlowestWins(books)
-    expect(fastest[0].book.title).toBe('Fast')
-    expect(fastest[0].days).toBe(10)
-  })
-
-  it('slowest is sorted descending by days', () => {
-    const { slowest } = fastestAndSlowestWins(books)
-    expect(slowest[0].book.title).toBe('Slow')
-    expect(slowest[0].days).toBe(151)
-  })
-
-  it('excludes books without dates', () => {
-    const { fastest, slowest } = fastestAndSlowestWins(books)
-    const allBooks = [...fastest, ...slowest]
-    expect(allBooks.every(x => x.book.title !== 'NoDate')).toBe(true)
-  })
-
-  it('respects n limit', () => {
-    const { fastest, slowest } = fastestAndSlowestWins(books, 2)
-    expect(fastest).toHaveLength(2)
-    expect(slowest).toHaveLength(2)
   })
 })
 

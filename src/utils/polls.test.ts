@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { pollVotesToEntries, totalVotesForPoll, pollAppearances, avgVotesPerPoll, topBooksByVotes, mostNominatedUnelected, pollCompetitivenessData, stageDepthDistribution, pollPredictabilityData, topRunnerUps, pollGapTimeline, luckyBooks, unluckyBooks, buriedBooks, medianVoters } from './polls'
+import { pollVotesToEntries, topRunnerUps, luckyBooks, unluckyBooks, buriedBooks, medianVoters, sessionVoters, pollSessions } from './polls'
 import { makeBook, makePoll, makeVote } from './testFixtures'
 
 describe('pollVotesToEntries', () => {
@@ -43,181 +43,6 @@ describe('pollVotesToEntries', () => {
 
   it('returns empty array for empty votes', () => {
     expect(pollVotesToEntries([], bookById, authorById)).toEqual([])
-  })
-})
-
-describe('totalVotesForPoll', () => {
-  const votes = [
-    makeVote(1, 10, 1, 5),
-    makeVote(2, 10, 2, 3),
-    makeVote(3, 20, 1, 8),
-  ]
-
-  it('sums votes for the given poll', () => {
-    expect(totalVotesForPoll(10, votes)).toBe(8)
-  })
-
-  it('returns 0 for unknown poll', () => {
-    expect(totalVotesForPoll(99, votes)).toBe(0)
-  })
-})
-
-describe('pollAppearances', () => {
-  const votes = [
-    makeVote(1, 10, 1, 5),
-    makeVote(2, 11, 1, 3),
-    makeVote(3, 10, 2, 8),
-  ]
-
-  it('counts distinct polls a book appeared in', () => {
-    expect(pollAppearances(1, votes)).toBe(2)
-    expect(pollAppearances(2, votes)).toBe(1)
-  })
-
-  it('returns 0 for a book with no votes', () => {
-    expect(pollAppearances(99, votes)).toBe(0)
-  })
-})
-
-describe('avgVotesPerPoll', () => {
-  const votes = [
-    makeVote(1, 10, 1, 4),
-    makeVote(2, 11, 1, 6),
-  ]
-
-  it('returns average votes across all poll appearances', () => {
-    expect(avgVotesPerPoll(1, votes)).toBe(5)
-  })
-
-  it('returns 0 when book has no votes', () => {
-    expect(avgVotesPerPoll(99, votes)).toBe(0)
-  })
-})
-
-describe('pollGapTimeline', () => {
-  const polls = [
-    makePoll({ id: 1, date: '2023-01-01' }),
-    makePoll({ id: 2, date: '2023-01-15' }),  // 14 days
-    makePoll({ id: 3, date: '2023-02-04' }),  // 20 days
-  ]
-
-  it('returns gaps in days between consecutive polls', () => {
-    const result = pollGapTimeline(polls)
-    expect(result).toEqual([
-      { date: '2023-01-15', gap: 14 },
-      { date: '2023-02-04', gap: 20 },
-    ])
-  })
-
-  it('returns empty for fewer than 2 polls', () => {
-    expect(pollGapTimeline([makePoll({ id: 1, date: '2023-01-01' })])).toEqual([])
-  })
-})
-
-describe('pollCompetitivenessData', () => {
-  const polls = [makePoll({ id: 1, date: '2023-01-01' })]
-  const votes = [
-    makeVote(1, 1, 10, 10),
-    makeVote(2, 1, 11, 5),
-    makeVote(3, 1, 12, 2),
-  ]
-
-  it('computes ratio of 2nd to 1st place votes as percentage', () => {
-    const result = pollCompetitivenessData(polls, votes)
-    expect(result[0].ratio).toBe(50) // 5/10 * 100
-  })
-
-  it('returns 0 ratio if only one book in poll', () => {
-    const singleVote = [makeVote(1, 1, 10, 8)]
-    const result = pollCompetitivenessData(polls, singleVote)
-    expect(result[0].ratio).toBe(0)
-  })
-})
-
-describe('stageDepthDistribution', () => {
-  const polls = [
-    makePoll({ id: 1, date: '2023-01-01', stage: 1 }),
-    makePoll({ id: 2, date: '2023-02-01', stage: 1 }),
-    makePoll({ id: 3, date: '2023-03-01', stage: 1 }),
-    makePoll({ id: 4, date: '2023-02-08', stage: 2, parent_poll_id: 2 }),
-  ]
-
-  it('separates polls with and without runoffs', () => {
-    const result = stageDepthDistribution(polls)
-    expect(result).toEqual([
-      { label: '1 этап', value: 2 },
-      { label: '2 этапа', value: 1 },
-    ])
-  })
-})
-
-describe('mostNominatedUnelected', () => {
-  const books = [
-    makeBook({ id: 1, title: 'Won', elected_poll_id: 5 }),
-    makeBook({ id: 2, title: 'Never A', elected_poll_id: null }),
-    makeBook({ id: 3, title: 'Never B', elected_poll_id: null }),
-  ]
-  const votes = [
-    makeVote(1, 10, 2, 3),
-    makeVote(2, 11, 2, 4),
-    makeVote(3, 10, 3, 1),
-    makeVote(4, 10, 1, 7), // won book — excluded
-  ]
-
-  it('returns only unelected books sorted by nomination count', () => {
-    const result = mostNominatedUnelected(books, votes)
-    expect(result[0].book.title).toBe('Never A')
-    expect(result[0].nominations).toBe(2)
-    expect(result[1].book.title).toBe('Never B')
-  })
-
-  it('excludes elected books', () => {
-    const result = mostNominatedUnelected(books, votes)
-    expect(result.every(x => x.book.elected_poll_id === null)).toBe(true)
-  })
-})
-
-describe('topBooksByVotes', () => {
-  const books = [
-    makeBook({ id: 1, title: 'A' }),
-    makeBook({ id: 2, title: 'B' }),
-    makeBook({ id: 3, title: 'C' }),
-  ]
-  const votes = [
-    makeVote(1, 10, 1, 3),
-    makeVote(2, 10, 2, 7),
-    makeVote(3, 11, 2, 5),
-    makeVote(4, 11, 3, 1),
-  ]
-
-  it('returns books sorted by total votes descending', () => {
-    const result = topBooksByVotes(books, votes)
-    expect(result[0].book.title).toBe('B') // 12 total
-    expect(result[1].book.title).toBe('A') // 3 total
-    expect(result[2].book.title).toBe('C') // 1 total
-  })
-
-  it('respects the n limit', () => {
-    expect(topBooksByVotes(books, votes, 2)).toHaveLength(2)
-  })
-})
-
-describe('pollPredictabilityData', () => {
-  const polls = [
-    makePoll({ id: 1, date: '2023-01-01', winner_book_id: 2 }),
-    makePoll({ id: 2, date: '2023-02-01', winner_book_id: null }), // skipped
-  ]
-  const votes = [
-    makeVote(1, 1, 1, 8),
-    makeVote(2, 1, 2, 5), // winner
-  ]
-  const book2 = makeBook({ id: 2, title: 'BookB' })
-  const bookById = { 1: makeBook({ id: 1, title: 'BookA' }), 2: book2 }
-
-  it('includes only polls with a winner, with correct vote counts', () => {
-    const result = pollPredictabilityData(polls, votes, bookById)
-    expect(result).toHaveLength(1)
-    expect(result[0]).toMatchObject({ date: '2023-01-01', winnerVotes: 5, maxVotes: 8, winner: 'BookB' })
   })
 })
 
@@ -318,16 +143,36 @@ describe('lucky, unlucky and buried books', () => {
   })
 })
 
+describe('sessionVoters', () => {
+  it('the larger of the two rounds, either may be unknown', () => {
+    const s1 = makePoll({ id: 1, date: '2024-01-01', total_voters: 12 })
+    expect(sessionVoters({ stage1: s1, stage2: null })).toBe(12)
+    expect(sessionVoters({ stage1: s1, stage2: makePoll({ id: 2, date: '2024-01-01', stage: 2, parent_poll_id: 1, total_voters: 15 }) })).toBe(15)
+    expect(sessionVoters({ stage1: s1, stage2: makePoll({ id: 2, date: '2024-01-01', stage: 2, parent_poll_id: 1, total_voters: 9 }) })).toBe(12)
+    expect(sessionVoters({ stage1: makePoll({ id: 1, date: '2024-01-01' }), stage2: makePoll({ id: 2, date: '2024-01-01', stage: 2, parent_poll_id: 1, total_voters: 9 }) })).toBe(9)
+    expect(sessionVoters({ stage1: makePoll({ id: 1, date: '2024-01-01' }), stage2: null })).toBeNull()
+  })
+})
+
+describe('pollSessions', () => {
+  it('pairs each first round with its runoff, oldest first', () => {
+    const s2 = makePoll({ id: 3, date: '2024-02-03', stage: 2, parent_poll_id: 2 })
+    const polls = [makePoll({ id: 2, date: '2024-02-01' }), s2, makePoll({ id: 1, date: '2024-01-01' })]
+    expect(pollSessions(polls).map(s => [s.stage1.id, s.stage2?.id ?? null])).toEqual([[1, null], [2, 3]])
+    expect(pollSessions(polls)[1].stage2).toBe(s2)
+  })
+})
+
 describe('medianVoters', () => {
-  it('median of first-round counts, runoffs and unknown counts skipped', () => {
+  it('median over sessions, a session counting its larger round, unknown counts skipped', () => {
     const polls = [
       makePoll({ id: 1, date: '2024-01-01', total_voters: 10 }),
       makePoll({ id: 2, date: '2024-02-01', total_voters: 16 }),
       makePoll({ id: 3, date: '2024-03-01', total_voters: 12 }),
-      makePoll({ id: 4, date: '2024-03-08', stage: 2, parent_poll_id: 3, total_voters: 30 }),
+      makePoll({ id: 4, date: '2024-03-08', stage: 2, parent_poll_id: 3, total_voters: 14 }),
       makePoll({ id: 5, date: '2024-04-01' }),
     ]
-    expect(medianVoters(polls)).toBe(12)
+    expect(medianVoters(polls)).toBe(14)
     expect(medianVoters([])).toBeNull()
   })
 })

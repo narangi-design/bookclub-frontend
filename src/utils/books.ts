@@ -1,17 +1,5 @@
 // Books: per-year/month/country breakdowns, time to election, a book's history
 import type { Book, Poll, PollVote, AwardVote, AwardEvent, BookHistoryEvent } from '@/types'
-import { groupBy, year } from './common'
-import { pollAppearances, avgVotesPerPoll, topBooksByVotes } from './polls'
-
-/** Books grouped by the year they were added */
-export function booksByYear(books: Book[]): Record<string, Book[]> {
-  return groupBy(books.filter(b => b.added_at), b => year(b.added_at!))
-}
-
-/** Books elected per year */
-export function electedByYear(books: Book[]): Record<string, Book[]> {
-  return groupBy(books.filter(b => b.elected_at), b => year(b.elected_at!))
-}
 
 /**
  * Full history of a book in the club, newest event first: removal (if any) →
@@ -87,17 +75,6 @@ export function buildBookHistory(
   return events
 }
 
-/** Country distribution among all books */
-export function countryDistribution(books: Book[]): Array<{ country: string; count: number }> {
-  const counts: Record<string, number> = {}
-  for (const b of books) {
-    if (b.country) counts[b.country] = (counts[b.country] ?? 0) + 1
-  }
-  return Object.entries(counts)
-    .map(([country, count]) => ({ country, count }))
-    .sort((a, b) => b.count - a.count)
-}
-
 /** Books added grouped by YYYY-MM for timeline */
 export function booksAddedByMonth(books: Book[]): Array<{ month: string; count: number }> {
   const counts: Record<string, number> = {}
@@ -110,22 +87,6 @@ export function booksAddedByMonth(books: Book[]): Array<{ month: string; count: 
   return Object.entries(counts)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([month, count]) => ({ month, count }))
-}
-
-/** Books grouped by year added, broken down by final status — for stacked area */
-export function booksAddedByYearStatus(
-  books: Book[],
-): Array<{ year: string; read: number; to_read: number; removed: number }> {
-  const map: Record<string, { read: number; to_read: number; removed: number }> = {}
-  for (const b of books) {
-    if (!b.added_at) continue
-    const yr = b.added_at.slice(0, 4)
-    if (!map[yr]) map[yr] = { read: 0, to_read: 0, removed: 0 }
-    map[yr][b.status]++
-  }
-  return Object.entries(map)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([year, v]) => ({ year, ...v }))
 }
 
 /** Average days between added_at and elected_at for read books */
@@ -146,72 +107,6 @@ export function medianDaysToElect(books: Book[]): number {
   if (!diffs.length) return 0
   const mid = Math.floor(diffs.length / 2)
   return Math.round(diffs.length % 2 === 0 ? (diffs[mid - 1] + diffs[mid]) / 2 : diffs[mid])
-}
-
-/** Fastest and slowest wins by days from added_at to elected_at */
-export function fastestAndSlowestWins(
-  books: Book[],
-  n = 5,
-): { fastest: Array<{ book: Book; days: number }>; slowest: Array<{ book: Book; days: number }> } {
-  const withDays = books
-    .filter(b => b.status === 'read' && b.added_at && b.elected_at)
-    .map(b => ({
-      book: b,
-      days: Math.round(
-        (new Date(b.elected_at!).getTime() - new Date(b.added_at!).getTime()) / 86_400_000,
-      ),
-    }))
-    .sort((a, b) => a.days - b.days)
-  return {
-    fastest: withDays.slice(0, n),
-    slowest: [...withDays].reverse().slice(0, n),
-  }
-}
-
-/** Treemap data: books grouped by country, leaf size = total votes */
-export function treemapBookData(
-  books: Book[],
-  votes: PollVote[],
-): Array<{ name: string; children: Array<{ name: string; size: number; fullTitle: string }> }> {
-  const byCountry: Record<string, Array<{ name: string; size: number; fullTitle: string }>> = {}
-  for (const book of books) {
-    const country = book.country ?? 'Другое'
-    const totalVotes = votes.filter(v => v.book_id === book.id).reduce((s, v) => s + v.votes_count, 0)
-    if (totalVotes === 0) continue
-    ;(byCountry[country] ??= []).push({
-      name: book.title.slice(0, 20),
-      fullTitle: book.title,
-      size: totalVotes,
-    })
-  }
-  return Object.entries(byCountry)
-    .map(([name, children]) => ({ name, children }))
-    .sort((a, b) => b.children.reduce((s, c) => s + c.size, 0) - a.children.reduce((s, c) => s + c.size, 0))
-}
-
-/** Radar data: top N books across 4 normalised dimensions */
-export function radarTopBooksData(
-  books: Book[],
-  votes: PollVote[],
-  n = 6,
-): Array<{ subject: string; [bookTitle: string]: number | string }> {
-  const top = topBooksByVotes(books, votes, n)
-  const maxVotes    = top[0]?.totalVotes ?? 1
-  const maxNom      = Math.max(...top.map(x => pollAppearances(x.book.id, votes)))
-  const maxAvg      = Math.max(...top.map(x => avgVotesPerPoll(x.book.id, votes)))
-
-  const subjects = ['Всего голосов', 'Номинаций', 'Сред. голосов', 'Победитель']
-  return subjects.map(subject => {
-    const row: { subject: string; [k: string]: number | string } = { subject }
-    for (const { book, totalVotes } of top) {
-      const shortTitle = book.title.slice(0, 16)
-      if (subject === 'Всего голосов')  row[shortTitle] = Math.round((totalVotes / maxVotes) * 100)
-      if (subject === 'Номинаций')      row[shortTitle] = Math.round((pollAppearances(book.id, votes) / maxNom) * 100)
-      if (subject === 'Сред. голосов')  row[shortTitle] = Math.round((avgVotesPerPoll(book.id, votes) / maxAvg) * 100)
-      if (subject === 'Победитель')     row[shortTitle] = book.elected_poll_id !== null ? 100 : 0
-    }
-    return row
-  })
 }
 
 /** The first book the club ever chose — when the reading started. */

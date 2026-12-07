@@ -1,7 +1,7 @@
 import './PollCard.scss'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { formatTableDate, plural, pollVotesToEntries } from '@/utils'
+import { formatTableDate, plural, pollVotesToEntries, sessionVoters } from '@/utils'
 import type { Book, Poll, PollVote } from '@/types'
 import VoteRounds from '@/components/layout/VoteRounds'
 import Cover from '@/components/ui/Cover'
@@ -26,6 +26,7 @@ export default function PollCard({ stage1, stage2, winner_book_id, bookById, aut
   const s2Votes = stage2 ? byVotes(votes.filter(v => v.poll_id === stage2.id)) : []
   const toEntries = (vs: PollVote[]) => pollVotesToEntries(vs, bookById, authorById)
   const rounds = stage2 && s2Votes.length ? 2 : 1
+  const voters = sessionVoters({ stage1, stage2 })
 
   return (
     <div className={`poll-row${isOpen ? ' poll-row--open' : ''}`}>
@@ -43,8 +44,8 @@ export default function PollCard({ stage1, stage2, winner_book_id, bookById, aut
             : <span className="poll-row-author">без победителя</span>}
         </span>
         <span className="poll-row-num">
-          {stage1.total_voters ?? '—'}
-          <span className="poll-row-unit"> {stage1.total_voters != null && plural(stage1.total_voters, ['голосовал', 'голосовали', 'голосовали'])}</span>
+          {voters ?? '—'}
+          <span className="poll-row-unit"> {voters != null && plural(voters, ['голосовал', 'голосовали', 'голосовали'])}</span>
         </span>
         <span className="poll-row-num">
           {rounds}<span className="poll-row-unit"> {plural(rounds, ['тур', 'тура', 'туров'])}</span>

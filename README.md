@@ -1,6 +1,6 @@
 # bookclub-frontend
 
-A web dashboard for a book club. Tracks the current read, voting history, and club statistics across 19 charts.
+A web dashboard for a book club. Tracks the current read, voting history, and club statistics.
 
 Part of the [Book Club](https://github.com/stars/narangi-design/lists/book-club) project — data comes from [Book Club API](https://github.com/narangi-design/bookclub-api), which is also used by the [Telegram Bot](https://github.com/narangi-design/bookclub-chatbot).
 
@@ -32,7 +32,7 @@ Part of the [Book Club](https://github.com/stars/narangi-design/lists/book-club)
 | `/members` | All club members |
 | `/members/:id` | Individual member page |
 | `/polls` | Voting history — single-round and runoff polls, winners highlighted |
-| `/stats` | 19 charts covering books, polls, and members |
+| `/stats` | Charts and numbers on books, polls, and members |
 | `/survey` | Book of the Year survey (logged in) |
 | `/survey/results` | Book of the Year results and tiebreaks |
 | `/recommendations` | Recommendations saved from the club chat via the bot's `/recommend` (logged in) |

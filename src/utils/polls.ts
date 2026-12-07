@@ -15,16 +15,6 @@ export function pollVotesToEntries(
   })
 }
 
-/** Total votes cast in a poll */
-export function totalVotesForPoll(pollId: number, votes: PollVote[]): number {
-  return votes.filter(v => v.poll_id === pollId).reduce((s, v) => s + v.votes_count, 0)
-}
-
-/** How many polls a book appeared in (raw poll count, may include both stages) */
-export function pollAppearances(bookId: number, votes: PollVote[]): number {
-  return new Set(votes.filter(v => v.book_id === bookId).map(v => v.poll_id)).size
-}
-
 /**
  * How many stage-1 polls a book appeared in.
  */
@@ -40,181 +30,51 @@ export function pollRootAppearances(bookId: number, votes: PollVote[], polls: Po
   return pollIds.size
 }
 
-/** Average votes a book received across all polls it appeared in */
-export function avgVotesPerPoll(bookId: number, votes: PollVote[]): number {
-  const relevant = votes.filter(v => v.book_id === bookId)
-  if (!relevant.length) return 0
-  return relevant.reduce((s, v) => s + v.votes_count, 0) / relevant.length
-}
-
-/** Top N books by total votes across all polls */
-export function topBooksByVotes(
-  books: Book[],
-  votes: PollVote[],
-  n = 10,
-): Array<{ book: Book; totalVotes: number }> {
-  return books
-    .map(book => ({
-      book,
-      totalVotes: votes.filter(v => v.book_id === book.id).reduce((s, v) => s + v.votes_count, 0),
-    }))
-    .sort((a, b) => b.totalVotes - a.totalVotes)
-    .slice(0, n)
-}
-
 /** Polls sorted chronologically */
 export function sortedPolls(polls: Poll[]): Poll[] {
   return [...polls].sort((a, b) => a.date.localeCompare(b.date))
 }
 
-/** Unique voters per poll sorted chronologically, using poll.total_voters */
+export interface PollSession {
+  stage1: Poll
+  stage2: Poll | null
+}
+
+/** Polls grouped into sessions (a first round plus its runoff, if any), oldest first */
+export function pollSessions(polls: Poll[]): PollSession[] {
+  const runoffByParent = new Map<number, Poll>()
+  for (const p of polls) if (p.parent_poll_id != null) runoffByParent.set(p.parent_poll_id, p)
+  return sortedPolls(polls.filter(p => p.parent_poll_id == null))
+    .map(stage1 => ({ stage1, stage2: runoffByParent.get(stage1.id) ?? null }))
+}
+
+/**
+ * How many people took part in a session. Telegram only gives each round's
+ * own count and we can't match voters across rounds, so it's the larger of
+ * the two; null if neither round has a count.
+ */
+export function sessionVoters({ stage1, stage2 }: PollSession): number | null {
+  const counts = [stage1.total_voters, stage2?.total_voters].filter((n): n is number => n != null)
+  return counts.length ? Math.max(...counts) : null
+}
+
+/** Voters per poll session (see sessionVoters), sorted chronologically */
 export function pollParticipationTimeline(
   polls: Poll[],
 ): Array<{ date: string; totalVoters: number; pollId: number }> {
-  return sortedPolls(polls).map(p => ({
-    pollId: p.id,
-    date: p.date,
-    totalVoters: p.total_voters ?? 0,
+  return pollSessions(polls).map(s => ({
+    pollId: s.stage1.id,
+    date: s.stage1.date,
+    totalVoters: sessionVoters(s) ?? 0,
   }))
 }
 
-/** How many people usually vote: the median over first-round polls that have a count. */
+/** How many people usually vote: the median over sessions that have a count. */
 export function medianVoters(polls: Poll[]): number | null {
-  const xs = polls.filter(p => p.stage === 1 && p.total_voters != null).map(p => p.total_voters!).sort((a, b) => a - b)
+  const xs = pollSessions(polls).map(sessionVoters).filter((n): n is number => n != null).sort((a, b) => a - b)
   if (!xs.length) return null
   const mid = Math.floor(xs.length / 2)
   return xs.length % 2 ? xs[mid] : Math.round((xs[mid - 1] + xs[mid]) / 2)
-}
-
-/** Top N most-nominated books that never won */
-export function mostNominatedUnelected(
-  books: Book[],
-  votes: PollVote[],
-  n = 15,
-): Array<{ book: Book; nominations: number }> {
-  const unelected = books.filter(b => b.elected_poll_id === null)
-  return unelected
-    .map(book => ({ book, nominations: pollAppearances(book.id, votes) }))
-    .filter(x => x.nominations > 0)
-    .sort((a, b) => b.nominations - a.nominations)
-    .slice(0, n)
-}
-
-/** Scatter data: per book, nominations vs total votes, won flag */
-export function winRateScatterData(
-  books: Book[],
-  votes: PollVote[],
-): Array<{ title: string; nominations: number; totalVotes: number; won: boolean }> {
-  return books
-    .map(book => ({
-      title: book.title,
-      nominations: pollAppearances(book.id, votes),
-      totalVotes: votes.filter(v => v.book_id === book.id).reduce((s, v) => s + v.votes_count, 0),
-      won: book.elected_poll_id !== null,
-    }))
-    .filter(x => x.nominations > 0)
-    .sort((a, b) => b.nominations - a.nominations)
-}
-
-/** Votes for a specific poll as pie slices */
-export function votesForPoll(
-  pollId: number,
-  votes: PollVote[],
-  bookById: Record<number, Book>,
-): Array<{ name: string; value: number }> {
-  return votes
-    .filter(v => v.poll_id === pollId)
-    .sort((a, b) => b.votes_count - a.votes_count)
-    .map(v => ({ name: bookById[v.book_id]?.title ?? `#${v.book_id}`, value: v.votes_count }))
-}
-
-/** Competitiveness of each poll: ratio of 2nd-place to 1st-place votes (0–100) */
-export function pollCompetitivenessData(
-  polls: Poll[],
-  votes: PollVote[],
-): Array<{ date: string; ratio: number; pollId: number }> {
-  return sortedPolls(polls).map(p => {
-    const sorted = votes
-      .filter(v => v.poll_id === p.id)
-      .sort((a, b) => b.votes_count - a.votes_count)
-    const first = sorted[0]?.votes_count ?? 0
-    const second = sorted[1]?.votes_count ?? 0
-    return { pollId: p.id, date: p.date, ratio: first > 0 ? Math.round((second / first) * 100) : 0 }
-  })
-}
-
-/** How many polls reached each stage depth */
-export function stageDepthDistribution(
-  polls: Poll[],
-): Array<{ label: string; value: number }> {
-  const stage2 = polls.filter(p => p.stage === 2).length
-  const stage1 = polls.filter(p => p.stage === 1).length - stage2
-  return [
-    { label: '1 этап', value: stage1 },
-    { label: '2 этапа', value: stage2 },
-  ]
-}
-
-/** Sankey data: book nomination journey (nominated → outcome) */
-export function sankeyNominationData(
-  books: Book[],
-  votes: PollVote[],
-  polls: Poll[],
-): { nodes: Array<{ name: string }>; links: Array<{ source: number; target: number; value: number }> } {
-  const runoffPollIds = new Set(polls.filter(p => p.stage === 2).map(p => p.id))
-  const runoffBookIds = new Set(votes.filter(v => runoffPollIds.has(v.poll_id)).map(v => v.book_id))
-
-  let wonStage1 = 0, reachedRunoff = 0, wonRunoff = 0, neverWon = 0
-
-  for (const book of books) {
-    const appeared = pollAppearances(book.id, votes) > 0
-    if (!appeared) continue
-    if (book.elected_poll_id !== null) {
-      if (runoffPollIds.has(book.elected_poll_id)) wonRunoff++
-      else wonStage1++
-    } else if (runoffBookIds.has(book.id)) {
-      reachedRunoff++
-    } else {
-      neverWon++
-    }
-  }
-
-  const nodes = [
-    { name: 'Номинированы' },       // 0
-    { name: 'Победа (1 этап)' },    // 1
-    { name: 'В финал' },            // 2
-    { name: 'Победа (финал)' },     // 3
-    { name: 'Не победили' },        // 4
-  ]
-  const links = [
-    { source: 0, target: 1, value: wonStage1 },
-    { source: 0, target: 2, value: reachedRunoff + wonRunoff },
-    { source: 0, target: 4, value: neverWon },
-    { source: 2, target: 3, value: wonRunoff },
-    { source: 2, target: 4, value: reachedRunoff },
-  ].filter(l => l.value > 0)
-  return { nodes, links }
-}
-
-/** Winner votes vs max votes per poll — predictability */
-export function pollPredictabilityData(
-  polls: Poll[],
-  votes: PollVote[],
-  bookById: Record<number, Book>,
-): Array<{ date: string; winnerVotes: number; maxVotes: number; winner: string }> {
-  return sortedPolls(polls)
-    .filter(p => p.winner_book_id !== null)
-    .map(p => {
-      const pollV = votes.filter(v => v.poll_id === p.id).sort((a, b) => b.votes_count - a.votes_count)
-      const maxVotes = pollV[0]?.votes_count ?? 0
-      const winnerVotes = pollV.find(v => v.book_id === p.winner_book_id)?.votes_count ?? 0
-      return {
-        date: p.date,
-        winnerVotes,
-        maxVotes,
-        winner: bookById[p.winner_book_id!]?.title ?? '',
-      }
-    })
 }
 
 /** Top N books by runner-up count (2nd place finishes) */
@@ -259,17 +119,6 @@ export function topRunnerUps(
     .filter(x => !onlyToRead || x.book.status === 'to_read')
     .sort((a, b) => b.count - a.count)
     .slice(0, n)
-}
-
-/** Days between consecutive polls for gap analysis */
-export function pollGapTimeline(polls: Poll[]): Array<{ date: string; gap: number }> {
-  const sorted = sortedPolls(polls)
-  return sorted.slice(1).map((p, i) => ({
-    date: p.date,
-    gap: Math.round(
-      (new Date(p.date).getTime() - new Date(sorted[i].date).getTime()) / 86_400_000,
-    ),
-  }))
 }
 
 /** Per book: the poll sessions it was on the ballot in (a runoff folds into its stage 1) and the latest one's date */
