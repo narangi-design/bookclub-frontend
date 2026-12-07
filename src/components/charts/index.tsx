@@ -16,14 +16,14 @@ import {
 } from 'recharts'
 import type { Book, Poll, PollVote } from '@/types'
 import { votesForPoll, sortedPolls } from '@/utils'
+import { diagramColors } from './theme'
 
 // ── Visual constants ─────────────────────────────────────────────────────────
 // All chart styling lives here. To change the look of all charts — change here.
 
-// Wine family, ordered so neighbours contrast (the redesign: charts in the club's wines, not a rainbow)
-export const diagramColors = ['#852b38', '#c7b7a3', '#b5636e', '#561c24', '#d9a7ae', '#9E5B65', '#e0d8ce', '#361217']
+// The palette is in ./theme (a components-only file keeps fast refresh working).
 
-export const TT_STYLE = {
+const TT_STYLE = {
   background: 'var(--color-surface)',
   border: '1px solid var(--color-border)',
   borderRadius: 8,

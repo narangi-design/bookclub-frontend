@@ -4,7 +4,7 @@ import {
   fetchSurveyMeta, fetchSurveyCandidates, fetchSurveyResponse, submitSurveyResponse,
   fetchSurveyOpenTexts, fetchTiebreak, fetchTiebreakVote, submitTiebreakVote, fetchRecommendations,
 } from '@/api'
-import { useAuth } from '@/context/AuthContext'
+import { useAuth } from '@/context/useAuth'
 import type { MemberVisibility, SurveyResponse } from '@/types'
 
 export { usePageTitle } from './usePageTitle'

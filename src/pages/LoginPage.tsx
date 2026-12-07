@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { useAuth } from '@/context/AuthContext'
+import { useAuth } from '@/context/useAuth'
 import { usePageTitle } from '@/hooks'
 import './LoginPage.scss'
 import stoneSweat from '@/assets/mascot/stone-sweat.webp'

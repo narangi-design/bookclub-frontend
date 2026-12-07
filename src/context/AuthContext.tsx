@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, useEffect, useCallback, useMemo, type ReactNode } from 'react'
+import { useState, useEffect, useCallback, useMemo, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { AuthContext, type AuthUser } from './useAuth'
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 const TOKEN_KEY = 'bookclub_token'
@@ -10,29 +11,6 @@ const TOKEN_KEY = 'bookclub_token'
 // with the auth-only hooks in src/hooks.
 const PRIVATE_QUERY_KEYS = ['members', 'recommendations', 'surveyResponse', 'tiebreakVote']
 
-interface AuthUser {
-  user_id: number
-  name: string
-  auth_method: 'password' | 'telegram'
-  // The club member behind this session, resolved the same way regardless
-  // of auth_method — null means this login isn't recognized as a member
-  // (e.g. a password account with no matching Telegram identity yet).
-  // Member-gated features (the survey, etc.) should check this, never
-  // auth_method directly.
-  member_id: number | null
-}
-
-interface AuthContextType {
-  isAuthed: boolean
-  isLoading: boolean
-  hasToken: boolean
-  user: AuthUser | null
-  login: (user: AuthUser, token: string) => void
-  logout: () => void
-  updateUser: (user: AuthUser) => void
-}
-
-const AuthContext = createContext<AuthContextType | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
@@ -87,10 +65,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext.Provider>
   )
-}
-
-export function useAuth() {
-  const ctx = useContext(AuthContext)
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider')
-  return ctx
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate, Link, useLocation } from 'react-router-dom'
-import { useAuth } from '@/context/AuthContext'
+import { useAuth } from '@/context/useAuth'
 import Icon, { type IconName } from '@/components/ui/Icon'
 import Spark from '@/components/ui/Spark'
 import Monogram from '@/components/ui/Monogram'

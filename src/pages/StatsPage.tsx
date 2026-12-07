@@ -11,9 +11,9 @@ import RivalsCarousel from '@/components/layout/RivalsCarousel'
 import type { Book } from '@/types'
 import { useBooks, usePollVotes, useMembers, usePolls, useAuthors, usePageTitle } from '@/hooks'
 import {
-  diagramColors,
   HBarChart, SimpleLineChart, GroupedBarChart,
 } from '@/components/charts'
+import { diagramColors } from '@/components/charts/theme'
 
 function SectionTitle({ children }: { children: string }) {
   return <h2 className="section-title">{children}</h2>

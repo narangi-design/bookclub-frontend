@@ -13,7 +13,7 @@ All club content (book titles, member names, UI labels) is in Russian. Match tha
 ```bash
 npm run dev       # dev server (Vite)
 npm run build     # tsc -b && vite build — type-checks before bundling
-npm run lint      # ESLint over the whole project
+npm run lint      # ESLint over the whole project (clean — keep it so: .tsx files export only components)
 npm run preview   # preview a production build
 npm test          # vitest (watch mode)
 npm run test:ui   # vitest with the browser UI
@@ -41,7 +41,7 @@ Query caching is global in [App.tsx](src/App.tsx): a single `QueryClient` (`stal
 
 ### Auth
 
-[AuthContext](src/context/AuthContext.tsx) owns the JWT (`localStorage['bookclub_token']`) and current user. Login, logout and a rejected token drop the cached private queries (`PRIVATE_QUERY_KEYS`: members, recommendations, survey answer, tiebreak vote) so the next person on the browser never sees them; public ones stay cached — add a new auth-only query there. On mount it validates any stored token against `/api/auth/me` and clears it on failure. `PrivateRoute` in [App.tsx](src/App.tsx) gates `/members`, `/members/:id`, `/stats`, `/survey` and `/recommendations` behind `isAuthed`, redirecting to `/login` with the origin path in router state. `hasToken` (token present, not yet validated) is distinct from `isAuthed` (validated) — `useMemberVisibility` intentionally uses the weaker `hasToken` check to decide whether to blur member names.
+[AuthContext](src/context/AuthContext.tsx) (the provider; the context object and `useAuth` are in [useAuth.ts](src/context/useAuth.ts)) owns the JWT (`localStorage['bookclub_token']`) and current user. Login, logout and a rejected token drop the cached private queries (`PRIVATE_QUERY_KEYS`: members, recommendations, survey answer, tiebreak vote) so the next person on the browser never sees them; public ones stay cached — add a new auth-only query there. On mount it validates any stored token against `/api/auth/me` and clears it on failure. `PrivateRoute` in [App.tsx](src/App.tsx) gates `/members`, `/members/:id`, `/stats`, `/survey` and `/recommendations` behind `isAuthed`, redirecting to `/login` with the origin path in router state. `hasToken` (token present, not yet validated) is distinct from `isAuthed` (validated) — `useMemberVisibility` intentionally uses the weaker `hasToken` check to decide whether to blur member names.
 
 [LoginPage](src/pages/LoginPage.tsx) offers two ways in, both ending in the same `login()` call: Telegram (primary) and the original username/password form (fallback, posts to `/api/auth/login`) — the backend keeps both live in parallel for now. `AuthUser.auth_method` (`'password' | 'telegram'`) tracks which one issued the session; [AccountModal](src/components/layout/AccountModal.tsx) uses it to hide the password-change form for Telegram sessions, since there's no password to change.
 
@@ -55,7 +55,7 @@ Telegram login has two paths into the same `/api/auth/telegram-login` flow, both
 
 ### Charts
 
-All charts go through Recharts, centralized in [src/components/charts/index.tsx](src/components/charts/index.tsx): shared color palette (`diagramColors`), tooltip style (`TT_STYLE`), and axis/grid presets (`TICK`, `GRID_V/H`, `AXIS`, ...) live at the top of that file — reuse them instead of restyling per-chart so all 19 charts stay visually consistent.
+All charts go through Recharts, centralized in [src/components/charts/index.tsx](src/components/charts/index.tsx): shared color palette (`diagramColors`, in [theme.ts](src/components/charts/theme.ts) next to it), tooltip style (`TT_STYLE`), and axis/grid presets (`TICK`, `GRID_V/H`, `AXIS`, ...) live at the top of that file — reuse them instead of restyling per-chart so all 19 charts stay visually consistent.
 
 ### Poll structure (two-stage runoffs)
 

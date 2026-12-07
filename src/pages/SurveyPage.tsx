@@ -2,7 +2,7 @@ import './SurveyPage.scss'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import type { Book, SurveyResponse, Tiebreak } from '@/types'
-import { useAuth } from '@/context/AuthContext'
+import { useAuth } from '@/context/useAuth'
 import {
   usePageTitle, useAuthors, useAwardEvents,
   useSurveyMeta, useSurveyCandidates, useSurveyResponse, useSubmitSurveyResponse,
