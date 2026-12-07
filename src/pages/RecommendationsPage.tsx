@@ -1,7 +1,7 @@
 import './RecommendationsPage.scss'
 import { useState } from 'react'
 import { useMembers, useRecommendations, usePageTitle } from '@/hooks'
-import { memberName } from '@/utils'
+import { memberName, plural } from '@/utils'
 import FilterBar from '@/components/layout/FilterBar'
 import RecommendationCard from '@/components/recommendations/RecommendationCard'
 
@@ -34,6 +34,11 @@ export default function RecommendationsPage() {
 
   return (
     <div className="page">
+      {recommendations.length > 0 && (
+        <div className="eyebrow eyebrow--amber">
+          {recommendations.length} {plural(recommendations.length, ['сообщение', 'сообщения', 'сообщений'])} из чата
+        </div>
+      )}
       <h1 className="page-title">Рекомендации</h1>
 
       {recommendations.length === 0 ? (

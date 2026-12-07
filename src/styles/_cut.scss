@@ -1,0 +1,29 @@
+// Cut corners — the 45° chamfer used on every surface of the redesign
+// (the award frame). `cut($n)` clips an element; `frame($n)` also draws a
+// 1px hairline that follows the cut (a border would be clipped off at the
+// corners), so content keeps its own padding.
+
+@function cut-path($n) {
+  @return polygon(#{$n} 0, calc(100% - #{$n}) 0, 100% #{$n}, 100% calc(100% - #{$n}),
+    calc(100% - #{$n}) 100%, #{$n} 100%, 0 calc(100% - #{$n}), 0 #{$n});
+}
+
+@mixin cut($n) {
+  clip-path: cut-path($n);
+}
+
+@mixin frame($n, $line: var(--color-border), $bg: var(--color-surface)) {
+  position: relative;
+  isolation: isolate;
+  clip-path: cut-path($n);
+  background: $line;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    background: $bg;
+    clip-path: cut-path($n - 0.6px);
+  }
+}

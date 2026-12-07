@@ -20,7 +20,8 @@ import { votesForPoll, sortedPolls } from '@/utils'
 // ── Visual constants ─────────────────────────────────────────────────────────
 // All chart styling lives here. To change the look of all charts — change here.
 
-export const diagramColors = ['#c0394f', '#d4826a', '#c9a96e', '#7a9e7e', '#5b8db8', '#9b6eb0', '#c07850', '#6aab9e']
+// Wine family, ordered so neighbours contrast (the redesign: charts in the club's wines, not a rainbow)
+export const diagramColors = ['#852b38', '#c7b7a3', '#b5636e', '#561c24', '#d9a7ae', '#9E5B65', '#e0d8ce', '#361217']
 
 export const TT_STYLE = {
   background: 'var(--color-surface)',

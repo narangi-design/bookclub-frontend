@@ -1,0 +1,15 @@
+.monogram {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  background: rgba(133, 43, 56, 0.08);
+  color: var(--wine);
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+
+  &--sans { font-family: var(--font-body); background: rgba(133, 43, 56, 0.1); }
+}

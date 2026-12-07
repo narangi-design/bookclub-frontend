@@ -34,7 +34,7 @@ Link previews: crawlers don't run JS, so OG meta lives in `index.html` (site-wid
 Every resource (`books`, `polls`, `poll-votes`, `award-votes`, `award-events`, `members`, `authors`) follows a strict three-layer pipeline, each layer in a single `index.ts`/`index.tsx` (not one file per resource):
 
 - **`src/api/index.ts`** — raw `fetch` wrappers, one function per endpoint (`fetchBooks`, `fetchPolls`, ...). Two helpers underpin them: `get` (public) and `authGet` (attaches `Authorization: Bearer <token>` from `localStorage['bookclub_token']`, throws on non-OK). `members`, `recommendations` and the survey endpoints use `authGet`; everything else is public.
-- **`src/hooks/index.ts`** — one TanStack Query hook per fetch function (`useBooks`, `usePolls`, ...), each with a fixed `queryKey`. `useMemberVisibility()` (blur vs visible) derives from `useAuth().hasToken`.
+- **`src/hooks/index.ts`** — one TanStack Query hook per fetch function (`useBooks`, `usePolls`, ...), each with a fixed `queryKey`. `useMemberVisibility()` (hidden vs visible — hidden names are drawn as `Hatch`) derives from `useAuth().hasToken`.
 - **Components/pages** consume only the hooks — never call `api/` or `fetch` directly.
 
 Query caching is global in [App.tsx](src/App.tsx): a single `QueryClient` (`staleTime` 5 min, `gcTime` 24 h) is wrapped in `PersistQueryClientProvider` with a `localStorage` sync persister, so query results survive page reloads.
@@ -70,6 +70,22 @@ React Router v7, routes declared in [App.tsx](src/App.tsx). Unknown paths hit th
 CSS Modules (`.scss` via `sass`, scoped per component) — no global utility classes. Each component owns its own stylesheet next to it.
 
 Headings follow one scale on every page, defined once in [index.scss](src/index.scss) (`--heading-1/2/3` and their `-sm` phone sizes): `.page-title` (h1, 32px), `.section-title` (h2, 24px — any section, including ones inside cards like «Антикнига года»), `.subsection-title` (h3, 20px — only under an h2 that groups several sections, e.g. «Твои ответы»). Sections are 48px apart (32px on phones); a block that ends a section without being a `.section` (a stats row, a charts grid) uses the same margin. Don't give a heading its own font-size — pick the level; the award pages (`.award-decor`) only add the festive hero title.
+
+### Shared look (the 2026 redesign)
+
+One job, one look: before drawing a control, reuse the one that already does that job. The pieces live in [src/components/ui/](src/components/ui/), the cut-corner mixins in [src/styles/_cut.scss](src/styles/_cut.scss) (`cut($n)` clips, `frame($n, $line, $bg)` also draws the 1px hairline — a border would be clipped off at the corners).
+
+- **`Chip`** — the only status plate: tones `read` (wine) / `queue` (neutral dark) / `removed` (linen) / `gold` (book of the year, always with the spark); `md` on pages and tables, `sm` on tiles and phones.
+- **Status words** — one book: «прочитана / в очереди / выбыла»; tabs, section and column headings: «Прочитаны / В очереди / Выбыли»; the first tab is «Все».
+- **Dates** — never «г.». Tables: `formatTableDate` (09.10.2026); everywhere else `formatDate` (9 окт. 2026).
+- **Filters** — the global `.filter-row` / `.filter-btn` tab row ([FilterBar](src/components/layout/FilterBar.tsx)); award years use it too.
+- **Tables** — [DataTable.scss](src/components/ui/DataTable.scss): 44px header, 64px rows, no › arrow, the whole row is an overlay link (`.dtable-link`; inner links/buttons get `.dtable-raise` or z-index 2). Columns via `--cols`. Sortable headers are `SortTh` with `useSort` (order in the URL, `?sort=key.dir`; click: natural direction → flipped → default) and a `SortNote` line above the table that names the order and offers «Сбросить сортировку».
+- **`BookTile`** — the one cover tile, 150px desktop / 104px phone (CSS), lines: title, author, muted date line, «от …», optional gold chip.
+- **`RecButton`** — recording link, one triangle and the words «Запись в чате»: `badge` on cover tiles (opens on hover), `square` in table rows, `full` on the book page / profile / «Сейчас читаем».
+- **Green (`--color-text-subtle`) means a person** — names and @nicks. Statuses, dates, chart hints are muted. Exception: the stat subtitles on the dashboard.
+- **`Hatch`** replaces blur for guests; it draws in `currentColor`, so wrap it in the colour of the text it hides.
+- **`VoteBarList`** — the same bars as the award (`AwardBars`): cut corners, winner in wine with the spark.
+- **`Shelf`** — a person's books as spines (`shelfOf` in `utils/people.ts`); a lone book leans on a bookend.
 
 ### `gen_authors.cjs`
 

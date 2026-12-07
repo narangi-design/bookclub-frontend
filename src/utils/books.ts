@@ -213,3 +213,28 @@ export function radarTopBooksData(
     return row
   })
 }
+
+/** The first book the club ever chose — when the reading started. */
+export function firstElectedAt(books: Book[]): string | null {
+  return books.map(b => b.elected_at).filter((d): d is string => !!d).sort()[0] ?? null
+}
+
+/**
+ * How many years the queue would last at the club's pace so far: books
+ * waiting ÷ books read per year (since the first one was chosen). Rounded,
+ * at least 1. Null when there's nothing to measure the pace by.
+ */
+export function queueYears(books: Book[], now: Date = new Date()): number | null {
+  const first = firstElectedAt(books)
+  const read = books.filter(b => b.status === 'read' && b.elected_at).length
+  const waiting = books.filter(b => b.status === 'to_read').length
+  if (!first || read === 0) return null
+  const years = (now.getTime() - new Date(first).getTime()) / (365.25 * 86_400_000)
+  if (years <= 0) return null
+  return Math.max(1, Math.round(waiting / (read / years)))
+}
+
+/** When the earliest of these books was added to the list. */
+export function firstAddedAt(books: Book[]): string | null {
+  return books.map(b => b.added_at).filter((d): d is string => !!d).sort()[0] ?? null
+}

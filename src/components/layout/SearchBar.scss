@@ -1,45 +1,63 @@
+@use '../../styles/cut' as *;
+
 .search-bar {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-3);
+}
+
+.search-bar-field {
+  flex: 1;
+  max-width: 420px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  cursor: text;
+  @include frame(8px);
+
+  &:focus-within {
+    @include frame(8px, var(--color-accent));
+  }
+}
+
+.search-bar-icon {
+  color: var(--color-text-muted);
 }
 
 .search-bar-input {
   flex: 1;
-  max-width: 320px;
-  padding: var(--sp-2) var(--sp-3);
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
   font-family: var(--font-body);
-  font-size: var(--text-sm);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  font-size: 15px;
   color: var(--color-text);
   outline: none;
-  transition: border-color var(--transition-base);
-
-  &:focus {
-    border-color: var(--color-accent);
-  }
 
   &::placeholder {
-    color: var(--color-text-subtle);
+    color: var(--color-text-muted);
   }
 
-  // the browser's own clear button (✕), redrawn in the site's wine
   &::-webkit-search-cancel-button {
     -webkit-appearance: none;
     appearance: none;
-    width: 12px;
-    height: 12px;
-    margin-left: var(--sp-2);
-    background-color: var(--wine);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.5 1.5l9 9M10.5 1.5l-9 9' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
-    cursor: pointer;
-    transition: background-color var(--transition-base);
+  }
+}
 
-    &:hover {
-      background-color: var(--ultra-dark-wine);
-    }
+.search-bar-clear {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-accent);
   }
 }
 

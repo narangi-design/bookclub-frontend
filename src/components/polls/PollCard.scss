@@ -1,125 +1,94 @@
-.poll-card {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  transition: border-color var(--transition-base);
+// Rows of the polls table (.dtable in DataTable.scss); --cols set on the table.
 
-  & + & {
-    margin-top: var(--sp-1);
-  }
+.poll-row {
+  border-bottom: 1px solid var(--color-border-subtle);
 
-  &--open {
-    border-color: var(--color-accent);
-  }
+  &:last-child { border-bottom: none; }
+
+  &--open { background: rgba(133, 43, 56, 0.045); }
 }
 
-.poll-card-header {
-  display: flex;
-  align-items: center;
+.poll-row-head {
   width: 100%;
-  gap: var(--sp-4);
-  padding: 0.7rem var(--sp-5);
-  background: none;
   border: none;
-  cursor: pointer;
+  background: none;
   text-align: left;
-  color: var(--color-text);
-  transition: background var(--transition-fast);
+  font-family: var(--font-body);
+  cursor: pointer;
+
+  &.dtable-row { border-bottom: none; }
 
   &:hover {
-    background: var(--color-bg);
+    background: rgba(133, 43, 56, 0.045);
+
+    .dtable-title { color: var(--color-accent); }
+  }
+
+  .poll-row--open & .dtable-title { color: var(--color-accent); }
+
+  @media (max-width: 639px) {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'date chev' 'winner chev' 'nums chev';
+    height: auto;
+    padding: var(--sp-3) var(--sp-4);
+    row-gap: 6px;
+
+    > :nth-child(1) { grid-area: date; }
+    > :nth-child(2) { grid-area: winner; }
+    > :nth-child(3) { display: none; }
+    > :nth-child(4) { display: none; }
+    > :nth-child(5) { grid-area: chev; }
   }
 }
 
-.poll-card-left {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sp-2);
-  flex-shrink: 0;
-}
-
-.poll-card-left .date {
-  width: 8em;
-
-  @media (min-width: 640px) {
-    width: 9.5em;
-  }
-}
-
-.poll-card-id {
-  font-size: var(--text-xs);
-  color: var(--color-text-subtle);
-}
-
-.poll-card-badge {
-  flex-shrink: 0;
-  font-size: var(--text-2xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--color-accent);
-  background: var(--color-accent-subtle);
-  border: 1px solid currentColor;
-  padding: 0.1em 0.4em;
-  opacity: 0.85;
-}
-
-.poll-card-center {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: baseline;
-  gap: var(--sp-2);
-}
-
-.poll-card-winner {
-  min-width: 0;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.poll-card-no-winner {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  font-style: italic;
-}
-
-.poll-card-right {
+.poll-row-winner {
   display: flex;
   align-items: center;
-  flex-shrink: 0;
+  gap: 14px;
+  min-width: 0;
 }
 
-.poll-card-chevron {
-  font-size: var(--text-base);
-  color: var(--color-text-subtle);
-  transition: transform var(--transition-base);
-  display: inline-block;
-  line-height: 1;
-  user-select: none;
-
-  &--up {
-    transform: rotate(180deg);
-  }
+.poll-row-names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-// ── Expanded body ─────────────────────────────────────────
-
-.poll-card-body {
-  border-top: 1px solid var(--color-border-subtle);
-  padding: var(--sp-3) 0;
-}
-
-.poll-card-meta {
-  display: block;
-  font-size: var(--text-xs);
+.poll-row-author {
+  font-size: 13px;
   color: var(--color-text-muted);
-  padding: 0 var(--sp-5);
-  margin-bottom: var(--sp-2);
 }
 
-.poll-card-body .vote-rounds {
-  padding: 0 var(--sp-5);
+.poll-row-num {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+// unit words only show where there's no column header (never, for now)
+.poll-row-unit { display: none; }
+
+.poll-row-chevron {
+  justify-self: end;
+  color: var(--color-text-muted);
+  transition: transform var(--transition-base);
+
+  .poll-row--open & { color: var(--color-accent); transform: rotate(180deg); }
+}
+
+.poll-row-body {
+  padding: 6px var(--sp-4) 22px 196px;
+
+  @media (max-width: 899px) { padding-left: var(--sp-4); }
+}
+
+.poll-row-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-accent);
+
+  &:hover { color: var(--color-accent-hover); }
 }

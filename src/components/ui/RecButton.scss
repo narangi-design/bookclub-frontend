@@ -1,0 +1,97 @@
+@use '../../styles/cut' as *;
+
+.rec {
+  position: relative;
+  z-index: 2; // above a row's or tile's overlay link
+  color: var(--color-text);
+  font-family: var(--font-body);
+  transition: color var(--transition-base);
+}
+
+// Full — book page, profile, «Сейчас читаем»
+.rec--full {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 14px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  @include frame(6px);
+
+  .rec-ext { color: var(--color-text-muted); }
+
+  &:hover {
+    color: var(--color-accent);
+    @include frame(6px, var(--color-accent), var(--cream));
+
+    .rec-ext { color: var(--color-accent); }
+  }
+}
+
+// Square — table rows (and phone list rows)
+.rec--square {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  @include frame(5px);
+
+  &:hover,
+  &:active {
+    color: var(--color-accent);
+    @include frame(5px, var(--color-accent), var(--cream));
+  }
+}
+
+// Badge — bottom-right corner of a cover tile; opens into the label on its own hover
+.rec--badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  filter: drop-shadow(0 2px 4px rgba(28, 18, 21, 0.35));
+
+  .rec-plate {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    background: rgba(250, 247, 242, 0.94);
+    @include cut(6px);
+  }
+
+  .rec-label {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-accent);
+
+      .rec-plate { background: var(--cream); padding: 0 12px 0 9px; }
+      .rec-label { display: inline-flex; }
+    }
+  }
+
+  // phone: 28px plate, 44px tap area
+  &-sm {
+    right: 6px;
+    bottom: 6px;
+
+    .rec-plate { min-width: 28px; height: 28px; padding: 0 6px; @include cut(5px); }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+    }
+  }
+}

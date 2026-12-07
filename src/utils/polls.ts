@@ -78,6 +78,14 @@ export function pollParticipationTimeline(
   }))
 }
 
+/** How many people usually vote: the median over first-round polls that have a count. */
+export function medianVoters(polls: Poll[]): number | null {
+  const xs = polls.filter(p => p.stage === 1 && p.total_voters != null).map(p => p.total_voters!).sort((a, b) => a - b)
+  if (!xs.length) return null
+  const mid = Math.floor(xs.length / 2)
+  return xs.length % 2 ? xs[mid] : Math.round((xs[mid - 1] + xs[mid]) / 2)
+}
+
 /** Top N most-nominated books that never won */
 export function mostNominatedUnelected(
   books: Book[],

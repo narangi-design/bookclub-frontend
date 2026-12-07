@@ -1,5 +1,6 @@
 import './SurveyResultsPage.scss'
 import { usePageTitle, useSurveyMeta, useAuthors, useBooks, useAwardVotes, useAwardEvents, useTiebreak, useSurveyOpenTexts } from '@/hooks'
+import { formatDate } from '@/utils'
 import ShimmerBackground from '@/components/survey/ShimmerBackground'
 import { AwardHero } from '@/components/survey/AwardDecor'
 import AwardYearResults from '@/components/survey/AwardYearResults'
@@ -53,7 +54,7 @@ export default function SurveyResultsPage() {
         openTexts={openTexts}
         awardPending={openTiebreak && (
           <p className="survey-results-tiebreak-banner">
-            Идёт второй тур за «Книгу года», результаты уточняются до {new Date(openTiebreak.deadline).toLocaleDateString('ru-RU')}
+            Идёт второй тур за «Книгу года», результаты уточняются до {formatDate(openTiebreak.deadline)}
           </p>
         )}
       />

@@ -1,8 +1,11 @@
 import './PollCard.scss'
 import { useState } from 'react'
-import { formatDate, plural, pollVotesToEntries } from '@/utils'
+import { Link } from 'react-router-dom'
+import { formatTableDate, plural, pollVotesToEntries } from '@/utils'
 import type { Book, Poll, PollVote } from '@/types'
 import VoteRounds from '@/components/layout/VoteRounds'
+import Cover from '@/components/ui/Cover'
+import Icon from '@/components/ui/Icon'
 
 interface Props {
   stage1: Poll
@@ -13,71 +16,49 @@ interface Props {
   votes: PollVote[]
 }
 
+/** One poll session as a row of the polls table; opens into its vote bars. */
 export default function PollCard({ stage1, stage2, winner_book_id, bookById, authorById, votes }: Props) {
   const [isOpen, setIsOpen] = useState(false)
-
   const winner = winner_book_id != null ? bookById[winner_book_id] : null
 
-  const s1Votes = votes
-    .filter(v => v.poll_id === stage1.id)
-    .sort((a, b) => b.votes_count - a.votes_count)
-  const s2Votes = stage2
-    ? votes.filter(v => v.poll_id === stage2.id).sort((a, b) => b.votes_count - a.votes_count)
-    : []
-
-  const totalCandidates = new Set([...s1Votes, ...s2Votes].map(v => v.book_id)).size
-
+  const byVotes = (vs: PollVote[]) => [...vs].sort((a, b) => b.votes_count - a.votes_count)
+  const s1Votes = byVotes(votes.filter(v => v.poll_id === stage1.id))
+  const s2Votes = stage2 ? byVotes(votes.filter(v => v.poll_id === stage2.id)) : []
   const toEntries = (vs: PollVote[]) => pollVotesToEntries(vs, bookById, authorById)
+  const rounds = stage2 && s2Votes.length ? 2 : 1
 
   return (
-    <div className={`poll-card${isOpen ? ' poll-card--open' : ''}`}>
-      <button
-        className="poll-card-header"
-        onClick={() => setIsOpen(o => !o)}
-      >
-        <div className="poll-card-left">
-          <span className="date">{formatDate(stage1.date)}</span>
-          <span className="poll-card-id">#{stage1.id}</span>
-        </div>
-
-        <div className="poll-card-center">
+    <div className={`poll-row${isOpen ? ' poll-row--open' : ''}`}>
+      <button className="dtable-row poll-row-head" onClick={() => setIsOpen(o => !o)} aria-expanded={isOpen}>
+        <span className="dtable-date dtable-date--ink">{formatTableDate(stage1.date)}</span>
+        <span className="poll-row-winner">
           {winner
-            ? <span className="poll-card-winner">{winner.title}</span>
-            : <span className="poll-card-no-winner">без победителя</span>
-          }
-          {stage2 && <span className="poll-card-badge">2 тура</span>}
-        </div>
-
-        <div className="poll-card-right">
-
-          <span className={`poll-card-chevron${isOpen ? ' poll-card-chevron--up' : ''}`}>▾</span>
-        </div>
+            ? <>
+                <Cover url={winner.cover_url} title={winner.title} width={36} />
+                <span className="poll-row-names">
+                  <span className="dtable-title">{winner.title}</span>
+                  {winner.author_id != null && <span className="poll-row-author">{authorById[winner.author_id]}</span>}
+                </span>
+              </>
+            : <span className="poll-row-author">без победителя</span>}
+        </span>
+        <span className="poll-row-num">
+          {stage1.total_voters ?? '—'}
+          <span className="poll-row-unit"> {stage1.total_voters != null && plural(stage1.total_voters, ['голосовал', 'голосовали', 'голосовали'])}</span>
+        </span>
+        <span className="poll-row-num">
+          {rounds}<span className="poll-row-unit"> {plural(rounds, ['тур', 'тура', 'туров'])}</span>
+        </span>
+        <Icon name="chevron" size={16} className="poll-row-chevron" />
       </button>
 
       {isOpen && (
-        <div className="poll-card-body">
-          <span className="poll-card-meta">
-            {stage1.total_voters != null && <>{stage1.total_voters} {plural(stage1.total_voters, ['человек голосовал', 'человека голосовало', 'человек голосовало'])} · </>}
-            Выбор из {totalCandidates} {plural(totalCandidates, ['книги', 'книг', 'книг'])}
-          </span>
-          <VoteRounds
-            rounds={[
-              {
-                key: 's1',
-                entries: toEntries(s1Votes),
-                winnerKey: stage2 ? undefined : winner_book_id ?? undefined,
-                totalVoters: stage1.total_voters,
-              },
-              ...(stage2 && s2Votes.length > 0
-                ? [{
-                    key: 's2',
-                    entries: toEntries(s2Votes),
-                    winnerKey: winner_book_id ?? undefined,
-                    totalVoters: stage2.total_voters,
-                  }]
-                : []),
-            ]}
-          />
+        <div className="poll-row-body">
+          {winner && <Link to={`/books/${winner.id}`} className="poll-row-link">О книге «{winner.title}»<Icon name="back" size={14} className="icon-forward" /></Link>}
+          <VoteRounds limit={7} rounds={[
+            { key: 's1', entries: toEntries(s1Votes), winnerKey: rounds === 2 ? undefined : winner_book_id, totalVoters: stage1.total_voters },
+            ...(rounds === 2 ? [{ key: 's2', entries: toEntries(s2Votes), winnerKey: winner_book_id, totalVoters: stage2!.total_voters, date: stage2!.date }] : []),
+          ]} />
         </div>
       )}
     </div>

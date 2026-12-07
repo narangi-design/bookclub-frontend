@@ -1,0 +1,168 @@
+@use '../../styles/cut' as *;
+
+// One table for the whole site (books, authors, members, polls): hairline
+// frame with cut corners, 44px header, 64px rows, no › arrow — the whole row
+// is the link (an overlay <a>, so links and buttons inside keep their own
+// clicks), hover tints it and reddens the title. Columns: --cols on .dtable.
+
+.dtable {
+  @include frame(12px);
+}
+
+.dtable-head,
+.dtable-row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  column-gap: var(--sp-4);
+  padding: 0 var(--sp-4);
+}
+
+.dtable-head {
+  height: 44px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dtable-th {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+
+  &--sort { color: var(--color-accent); }
+  &--right { justify-content: flex-end; }
+
+  // sortable header (SortTh)
+  &--btn {
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: var(--font-body);
+    cursor: pointer;
+    transition: color var(--transition-fast);
+
+    &:hover { color: var(--color-accent); }
+  }
+}
+
+.dtable-th-arrow {
+  opacity: 0;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+
+  .dtable-th--btn:hover &,
+  .dtable-th--sort & { opacity: 1; }
+
+  .dtable-th--btn:not(.dtable-th--sort):hover & { opacity: 0.45; }
+
+  &--up { transform: rotate(180deg); }
+}
+
+// The line above a sortable table: «Порядок: …» and «Сбросить сортировку»
+.sort-note {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-height: 24px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+
+  // phones have no headers to sort by; show the line only to undo an order
+  @media (max-width: 639px) {
+    &:not(.sort-note--custom) { display: none; }
+    &--custom { flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin-top: var(--sp-3); }
+  }
+}
+
+.sort-note-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-accent);
+  cursor: pointer;
+
+  &:hover { color: var(--color-accent-hover); }
+}
+
+.dtable-row {
+  position: relative;
+  height: 64px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  transition: background var(--transition-base);
+
+  &:last-child { border-bottom: none; }
+
+  &--link:hover {
+    background: rgba(133, 43, 56, 0.045);
+
+    .dtable-title { color: var(--color-accent); }
+    .dtable-lift { transform: translateY(-2px); filter: drop-shadow(0 6px 8px rgba(54, 18, 23, 0.25)); }
+  }
+
+  &--faded { opacity: 0.8; }
+}
+
+.dtable-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+// anything inside a row that is its own link/button sits above the overlay
+.dtable-raise {
+  position: relative;
+  z-index: 2;
+}
+
+.dtable-lift {
+  transition: transform var(--transition-base), filter var(--transition-base);
+}
+
+.dtable-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text);
+  transition: color var(--transition-base);
+  min-width: 0;
+
+  &--faded {
+    color: var(--color-text-muted);
+    text-decoration: line-through;
+    text-decoration-color: rgba(158, 91, 101, 0.5);
+  }
+}
+
+.dtable-muted {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dtable-date {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+
+  &--ink { color: var(--color-text); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dtable-row--link:hover .dtable-lift { transform: none; }
+}
+
+// phones: tables without a fixed column grid hide the header row
+@media (max-width: 639px) {
+  .poll-table-head { display: none; }
+}

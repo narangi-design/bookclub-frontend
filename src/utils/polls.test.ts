@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { pollVotesToEntries, totalVotesForPoll, pollAppearances, avgVotesPerPoll, topBooksByVotes, mostNominatedUnelected, pollCompetitivenessData, stageDepthDistribution, pollPredictabilityData, topRunnerUps, pollGapTimeline, luckyBooks, unluckyBooks, buriedBooks } from './polls'
+import { pollVotesToEntries, totalVotesForPoll, pollAppearances, avgVotesPerPoll, topBooksByVotes, mostNominatedUnelected, pollCompetitivenessData, stageDepthDistribution, pollPredictabilityData, topRunnerUps, pollGapTimeline, luckyBooks, unluckyBooks, buriedBooks, medianVoters } from './polls'
 import { makeBook, makePoll, makeVote } from './testFixtures'
 
 describe('pollVotesToEntries', () => {
@@ -315,5 +315,19 @@ describe('lucky, unlucky and buried books', () => {
       { book: books[3], since: '2022-05-01', everPolled: false },
       { book: books[2], since: '2023-03-10', everPolled: true },
     ])
+  })
+})
+
+describe('medianVoters', () => {
+  it('median of first-round counts, runoffs and unknown counts skipped', () => {
+    const polls = [
+      makePoll({ id: 1, date: '2024-01-01', total_voters: 10 }),
+      makePoll({ id: 2, date: '2024-02-01', total_voters: 16 }),
+      makePoll({ id: 3, date: '2024-03-01', total_voters: 12 }),
+      makePoll({ id: 4, date: '2024-03-08', stage: 2, parent_poll_id: 3, total_voters: 30 }),
+      makePoll({ id: 5, date: '2024-04-01' }),
+    ]
+    expect(medianVoters(polls)).toBe(12)
+    expect(medianVoters([])).toBeNull()
   })
 })

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildBookHistory, countryDistribution, booksAddedByMonth, booksAddedByYearStatus, avgDaysToElect, fastestAndSlowestWins } from './books'
+import { buildBookHistory, countryDistribution, booksAddedByMonth, booksAddedByYearStatus, avgDaysToElect, fastestAndSlowestWins, firstElectedAt, queueYears } from './books'
 import { makeBook, makePoll, makeVote, makeAwardVote } from './testFixtures'
 
 describe('avgDaysToElect', () => {
@@ -171,5 +171,25 @@ describe('buildBookHistory', () => {
     const events = buildBookHistory(book, polls, votes, awardVotes, awardEvents)
     expect(events.map(e => e.type)).toEqual(['award', 'poll', 'added'])
     expect(events[0]).toMatchObject({ type: 'award', year: 2022, liked_votes: 4, total_voters: 8 })
+  })
+})
+
+describe('queueYears', () => {
+  const read = (id: number, elected_at: string) => makeBook({ id, title: `r${id}`, status: 'read', elected_at })
+  const queued = (id: number) => makeBook({ id, title: `q${id}` })
+
+  it('first elected date is the earliest', () => {
+    expect(firstElectedAt([read(1, '2023-05-01'), read(2, '2022-03-10'), queued(3)])).toBe('2022-03-10')
+  })
+
+  it('waiting books ÷ yearly pace', () => {
+    // 4 books in 2 years = 2 a year; 10 waiting → 5 years
+    const books = [read(1, '2022-01-01'), read(2, '2022-07-01'), read(3, '2023-01-01'), read(4, '2023-07-01'),
+      ...Array.from({ length: 10 }, (_, i) => queued(10 + i))]
+    expect(queueYears(books, new Date('2024-01-01'))).toBe(5)
+  })
+
+  it('null without any read book', () => {
+    expect(queueYears([queued(1)])).toBeNull()
   })
 })

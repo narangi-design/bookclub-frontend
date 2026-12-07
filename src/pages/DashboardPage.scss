@@ -1,35 +1,35 @@
 .stats-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: var(--sp-2);
   // ends a section: same rhythm as .section (index.scss)
   margin-bottom: var(--sp-8);
 
-  @media (min-width: 640px) {
+  @media (min-width: 900px) {
+    grid-template-columns: repeat(4, 1fr);
     gap: var(--sp-3);
     margin-bottom: var(--sp-12);
   }
 }
 
-.award-section-head {
+.dash-tiles {
   display: flex;
-  align-items: baseline;
   justify-content: space-between;
-  gap: var(--sp-3);
+  gap: var(--sp-4);
+  padding-top: 6px; // room for the hover lift
 
-}
+  @media (max-width: 1099px) {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-right: calc(-1 * var(--sp-4));
+    padding-right: var(--sp-4);
+    padding-bottom: var(--sp-2);
 
-.award-section-link {
-  flex: none;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--wine);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: rgba(133, 43, 56, 0.35);
+    &::-webkit-scrollbar { display: none; }
+  }
 
-  &:hover {
-    color: #561c24;
+  @media (max-width: 639px) {
+    gap: 14px;
   }
 }
-

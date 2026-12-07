@@ -28,14 +28,14 @@ export default function AwardsPage() {
       <ShimmerBackground />
       <AwardHero title="Премии книжного клуба" star={false}>
         {years.length > 1 && (
-          <div className="awards-years" role="tablist" aria-label="Год премии">
+          <div className="filter-row awards-years" role="tablist" aria-label="Год премии">
             {years.map(y => (
               <button
                 key={y}
                 type="button"
                 role="tab"
                 aria-selected={y === year}
-                className={`awards-year${y === year ? ' awards-year--active' : ''}`}
+                className={`filter-btn${y === year ? ' filter-btn--active' : ''}`}
                 onClick={() => setSearchParams(y === years[0] ? {} : { year: String(y) }, { replace: true })}
               >
                 {y}

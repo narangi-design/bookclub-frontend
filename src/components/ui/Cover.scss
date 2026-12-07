@@ -1,0 +1,23 @@
+.cover {
+  display: block;
+  flex: none;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+
+  &--faded {
+    opacity: 0.45;
+    filter: grayscale(0.6);
+  }
+
+  &--empty {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(150deg, var(--linen-light), var(--linen));
+    color: var(--color-text-muted);
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+}

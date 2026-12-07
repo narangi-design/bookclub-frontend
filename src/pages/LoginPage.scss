@@ -1,204 +1,172 @@
+@use '../styles/cut' as *;
+
 .login-page {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-16) var(--sp-4);
   background: var(--color-bg);
 }
 
 .login-nav {
+  position: absolute;
+  top: var(--sp-6);
+  left: var(--sp-6);
+  right: var(--sp-6);
   display: flex;
-  align-items: center;
-  gap: var(--sp-4);
-  padding: var(--sp-3) var(--sp-4);
-  border-bottom: 1px solid var(--color-border);
-
-  @media (min-width: 640px) {
-    padding: var(--sp-4) var(--sp-6);
-  }
+  justify-content: space-between;
 }
 
-.login-nav-back {
-  background: none;
-  border: none;
+.login-nav-back,
+.login-nav-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-body);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   cursor: pointer;
-  transition: color var(--transition-fast);
+  transition: color var(--transition-base);
 
-  &:hover {
-    color: var(--color-text);
-  }
+  &:hover { color: var(--color-accent); }
 }
 
-.login-nav-home {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  transition: color var(--transition-fast);
-
-  &:hover {
-    color: var(--color-text);
-  }
-}
+.login-nav-home { margin-left: auto; }
 
 .login-card {
-  flex: 1;
+  width: 100%;
+  max-width: 440px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: var(--sp-6);
-  padding: var(--sp-8) var(--sp-4);
+  text-align: center;
+  padding: var(--sp-8) var(--sp-10) var(--sp-7);
+  @include frame(18px);
 
-  @media (min-width: 640px) {
-    padding: var(--sp-10) var(--sp-4);
-  }
+  @media (max-width: 639px) { padding: var(--sp-6) var(--sp-5); }
 }
 
 .login-header {
-  text-align: center;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
+  align-items: center;
+}
+
+.login-stone {
+  width: 120px;
+  margin-top: -4px;
 }
 
 .login-title {
-  font-size: var(--text-2xl);
+  margin-top: 10px;
+  font-size: 26px;
   font-weight: 700;
-  font-family: var(--font-display);
-  color: var(--color-text);
-  margin: 0;
 }
 
 .login-subtitle {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  margin: 0;
-}
-
-.login-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-  width: 100%;
-  max-width: 320px;
+  max-width: 340px;
+  margin-top: var(--sp-2);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .login-telegram-button {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 10px;
   width: 100%;
-  max-width: 320px;
-  padding: var(--sp-3);
-  min-height: 44px; // accessible touch target
-  background: #54a9eb;
-  color: #fff;
-  border: none;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  box-sizing: border-box;
-  transition: opacity var(--transition-fast);
+  margin-top: var(--sp-6);
+  padding: 13px 0;
+  background: var(--wine);
+  color: var(--cream);
+  font-size: 15px;
+  font-weight: 700;
+  @include cut(8px);
+  transition: background var(--transition-base);
 
-  &:hover {
-    opacity: 0.88;
-  }
+  &:hover { background: var(--dark-wine); }
 }
 
 .login-telegram-widget {
+  margin-top: var(--sp-6);
+  min-height: 40px;
   display: flex;
   justify-content: center;
-  width: 100%;
-  max-width: 320px;
-  transform: scale(0.85);
-  transform-origin: top center;
-
-  iframe {
-    max-width: 100%;
-  }
 }
 
 .login-tg-status {
+  margin-top: var(--sp-3);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
-  text-align: center;
-  margin: 0;
+
+  &--success { color: var(--color-text-subtle); }
+  &--error { color: var(--wine); }
 }
 
-.login-tg-status--success {
-  color: var(--color-success, #38a169);
-}
-
-.login-tg-status--error {
-  color: var(--color-error, #e53e3e);
-}
-
-.login-divider {
-  display: flex;
+.login-more {
+  display: inline-flex;
   align-items: center;
-  gap: var(--sp-3);
-  width: 100%;
-  max-width: 320px;
-  font-size: var(--text-sm);
+  gap: var(--sp-1);
+  margin-top: var(--sp-4);
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 13px;
   color: var(--color-text-muted);
+  cursor: pointer;
 
-  &::before,
-  &::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--color-border);
-  }
+  svg { transition: transform var(--transition-base); }
+  &--open svg { transform: rotate(180deg); }
+  &:hover { color: var(--color-accent); }
+}
+
+.login-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
 }
 
 .login-input {
   width: 100%;
-  padding: var(--sp-3) var(--sp-4);
-  background: var(--color-surface);
+  padding: 10px 14px;
   border: 1px solid var(--color-border);
+  background: var(--white);
+  font-family: var(--font-body);
+  font-size: 15px;
   color: var(--color-text);
-  font-size: 16px; // prevents iOS auto-zoom on focus
-  box-sizing: border-box;
-  transition: border-color var(--transition-fast);
+  outline: none;
+  @include cut(6px);
 
-  @media (min-width: 640px) {
-    font-size: var(--text-sm);
-  }
-
-  &:focus {
-    outline: none;
-    border-color: var(--color-text-muted);
-  }
+  &:focus { border-color: var(--color-accent); }
+  &::placeholder { color: var(--color-text-muted); }
 }
 
 .login-button {
-  width: 100%;
-  padding: var(--sp-3);
-  min-height: 44px; // accessible touch target
-  background: var(--color-accent);
-  color: var(--color-bg);
+  padding: 11px 0;
   border: none;
+  background: var(--color-accent-subtle);
+  color: var(--wine);
+  font-family: var(--font-body);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  transition: opacity var(--transition-fast);
+  @include cut(6px);
 
-  &:hover:not(:disabled) {
-    opacity: 0.88;
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
+  &:hover { background: rgba(133, 43, 56, 0.14); }
+  &:disabled { opacity: 0.6; cursor: default; }
 }
 
 .login-error {
+  margin-top: var(--sp-3);
   font-size: var(--text-sm);
-  color: var(--color-error, #e53e3e);
-  margin: 0;
-  max-width: 320px;
-  text-align: center;
+  color: var(--wine);
 }

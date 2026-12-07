@@ -9,6 +9,7 @@ import type { MemberVisibility, SurveyResponse } from '@/types'
 
 export { usePageTitle } from './usePageTitle'
 export { useSaveStatus, type SaveStatus } from './useSaveStatus'
+export { useSort, type SortState } from './useSort'
 
 export function useMemberVisibility(): MemberVisibility {
   const { hasToken } = useAuth()

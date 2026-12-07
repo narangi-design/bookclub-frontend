@@ -1,8 +1,11 @@
+import '@/components/ui/DataTable.scss'
 import { useState } from 'react'
 import { usePolls, usePollVotes, useBooks, useAuthors, usePageTitle } from '@/hooks'
 import type { Poll } from '@/types'
 import PollCard from '@/components/polls/PollCard'
 import FilterBar from '@/components/layout/FilterBar'
+import Icon from '@/components/ui/Icon'
+import { plural } from '@/utils'
 
 type Filter = 'all' | 'one' | 'two'
 
@@ -50,6 +53,9 @@ export default function PollsPage() {
 
   return (
     <div className="page">
+      <div className="eyebrow eyebrow--amber">
+        {counts.all} {plural(counts.all, ['голосование', 'голосования', 'голосований'])} · {counts.two} в два тура
+      </div>
       <h1 className="page-title">Голосования</h1>
 
       <FilterBar
@@ -62,7 +68,14 @@ export default function PollsPage() {
         ]}
       />
 
-      <div className="poll-list">
+      <div className="dtable poll-table" style={{ '--cols': '130px minmax(0, 1fr) 130px 90px 40px' } as React.CSSProperties}>
+        <div className="dtable-head poll-table-head">
+          <span className="dtable-th dtable-th--sort">Дата<Icon name="chevron" size={12} stroke={2} /></span>
+          <span className="dtable-th">Победитель</span>
+          <span className="dtable-th">Голосовали</span>
+          <span className="dtable-th">Туры</span>
+          <span />
+        </div>
         {filtered.map(s => (
           <PollCard
             key={s.stage1.id}

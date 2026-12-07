@@ -1,75 +1,61 @@
+@use '../../styles/cut' as *;
+
 .vote-bar-list {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--sp-1);
 }
 
 .vbl-row {
-  display: flex;
-  align-items: center;
-
-  &[href]:hover .vbl-bar-wrap {
-    filter: brightness(0.95);
-  }
-}
-
-.vbl-bar-wrap {
   position: relative;
-  flex: 1;
-  height: 28px;
-  background: color-mix(in srgb, var(--linen-light) 50%, transparent);
-  overflow: hidden;
   display: flex;
   align-items: center;
+  height: 30px;
+  overflow: hidden;
+  background: rgba(199, 183, 163, 0.16);
+  @include cut(3px);
+  transition: filter var(--transition-base);
+
+  &[href]:hover { filter: brightness(0.96); }
 }
 
 .vbl-bar {
   position: absolute;
   inset: 0 auto 0 0;
-  background: color-mix(in srgb, var(--linen) 50%, transparent);
+  background: rgba(133, 43, 56, 0.1);
   transition: width var(--transition-slow);
 
-  .vbl-row--winner & {
-    background: var(--wine);
-    opacity: 1;
-  }
+  .vbl-row--winner & { background: var(--wine); }
 }
 
 .vbl-inner {
   position: relative;
-  z-index: 1;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--sp-2);
-  padding: 0 var(--sp-3);
   min-width: 0;
+  padding: 0 var(--sp-3);
+  font-size: 13px;
+  color: var(--color-text);
+  white-space: nowrap;
+
+  .vbl-row--winner & { font-weight: 700; }
+
+  &--on-fill {
+    position: absolute;
+    inset: 0;
+    color: var(--cream);
+  }
 }
 
 .vbl-count {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--ultra-dark-wine);
-  flex-shrink: 0;
-
-  .vbl-row--winner & {
-    color: var(--color-surface);
-  }
+  flex: none;
+  min-width: 56px;
+  font-weight: 800;
 }
 
 .vbl-title {
-  font-size: var(--text-sm);
-  color: var(--ultra-dark-wine);
-  white-space: nowrap;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  min-width: 0;
-
-  .vbl-row--winner & {
-    color: var(--color-surface);
-    font-weight: 700;
-  }
-}
-
-.vbl-trophy {
-  font-size: var(--text-sm);
 }

@@ -80,3 +80,8 @@ export function antiAwardPodium(votes: AwardVote[]): AntiAwardPlace[] {
   }
   return result
 }
+
+/** Book id → the year it won «Книга года», for the gold chip in lists. */
+export function bookOfYearById(votes: AwardVote[]): Record<number, number> {
+  return Object.fromEntries(votes.filter(v => v.is_winner).map(v => [v.book_id, v.year]))
+}

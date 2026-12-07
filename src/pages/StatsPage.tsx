@@ -4,8 +4,9 @@ import {
   memberActivityData,
   booksAddedByMonth, avgDaysToElect, medianDaysToElect,
   pollParticipationTimeline, topRunnerUps, hotRivalries,
-  luckyBooks, unluckyBooks, buriedBooks, formatMonthYear, plural,
+  luckyBooks, unluckyBooks, buriedBooks, formatMonthYear, plural, medianVoters,
 } from '@/utils'
+import StatNumberCard from '@/components/layout/StatNumberCard'
 import RivalsCarousel from '@/components/layout/RivalsCarousel'
 import type { Book } from '@/types'
 import { useBooks, usePollVotes, useMembers, usePolls, useAuthors, usePageTitle } from '@/hooks'
@@ -22,9 +23,9 @@ function ChartCard({ title, hint, children, wide }: {
   title: string; hint?: string; children: React.ReactNode; wide?: boolean
 }) {
   return (
-    <div className={`card${wide ? ' card--wide' : ''}`}>
+    <div className={`chart-card${wide ? ' chart-card--wide' : ''}`}>
       <div>
-        <p className="card-label">{title}</p>
+        <h3 className="card-label">{title}</h3>
         {hint && <p className="card-hint">{hint}</p>}
       </div>
       {children}
@@ -67,6 +68,8 @@ export default function StatsPage() {
   const addedByMonth = booksAddedByMonth(books)
   const avgDays = avgDaysToElect(books)
   const medianDays = medianDaysToElect(books)
+  const usualVoters = medianVoters(polls)
+  const months = (d: number) => (d / 30.44).toLocaleString('ru-RU', { maximumFractionDigits: 1 })
   const lucky = luckyBooks(books, polls, pollVotes)
   const unlucky = unluckyBooks(books, polls, pollVotes, 8)
   const buried = buriedBooks(books, polls, pollVotes, 8)
@@ -81,27 +84,20 @@ export default function StatsPage() {
 
   return (
     <div className="page stats-page">
+      <div className="eyebrow eyebrow--amber">Только для своих</div>
       <h1 className="page-title">Всякая стата</h1>
+
+      <div className="stats-numbers">
+        <StatNumberCard value={`${months(avgDays)} мес.`} label="В среднем ждут выбора" sub={`медиана — ${months(medianDays)} ${plural(Math.round(medianDays / 30.44), ['месяц', 'месяца', 'месяцев'])}`} subMuted />
+        <StatNumberCard value={lucky.length} label="Выбраны сразу" sub="в первом же своём опросе" subMuted />
+        {usualVoters != null && <StatNumberCard value={usualVoters} label="Голосуют обычно" sub="человек за опрос, медиана" subMuted />}
+      </div>
 
       <SectionTitle>Книги</SectionTitle>
       <div className="charts-grid">
 
         <ChartCard title="Добавлено книг по месяцам" wide>
           <SimpleLineChart data={addedByMonth} xKey="month" yKey="count" xInterval={3} name="Книг" />
-        </ChartCard>
-
-        <ChartCard title="Среднее время от добавления до выбора">
-          <div className="big-stat">
-            <span className="big-stat-number">{avgDays}</span>
-            <span className="big-stat-label">{plural(avgDays, ['день', 'дня', 'дней'])}</span>
-          </div>
-        </ChartCard>
-
-        <ChartCard title="Медианное время от добавления до выбора">
-          <div className="big-stat">
-            <span className="big-stat-number">{medianDays}</span>
-            <span className="big-stat-label">{plural(medianDays, ['день', 'дня', 'дней'])}</span>
-          </div>
         </ChartCard>
 
         {/* Lucky, unlucky, forgotten — side by side on desktop, same height */}
@@ -151,11 +147,11 @@ export default function StatsPage() {
             <button
               className={`filter-btn${runnerUpFilter === 'all' ? ' filter-btn--active' : ''}`}
               onClick={() => setRunnerUpFilter('all')}
-            >Все книги</button>
+            >Все</button>
             <button
               className={`filter-btn${runnerUpFilter === 'to_read' ? ' filter-btn--active' : ''}`}
               onClick={() => setRunnerUpFilter('to_read')}
-            >Только в очереди</button>
+            >В очереди</button>
           </div>
           <HBarChart
             data={runnerUps.map(x => ({

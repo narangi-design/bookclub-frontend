@@ -1,0 +1,73 @@
+.shelf {
+  display: inline-flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: 100%;
+  vertical-align: bottom;
+}
+
+.shelf-row {
+  display: flex;
+  align-items: flex-end;
+  padding: 0 3px;
+}
+
+.shelf-plank {
+  height: 2px;
+  background: var(--linen);
+}
+
+.shelf-end {
+  flex: none;
+  margin-right: 1px;
+  background: var(--linen);
+}
+
+.shelf-spine {
+  position: relative;
+  flex: none;
+  display: block;
+
+  &--read { background: var(--wine); }
+  &--to_read { background: var(--green-blue); opacity: 0.55; }
+  &--removed { background: var(--linen); }
+  &--gold { background: var(--amber-light); }
+}
+
+.shelf-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(250, 247, 242, 0.55);
+
+  .shelf-spine--removed & { background: rgba(54, 18, 23, 0.18); }
+}
+
+.shelf-more {
+  align-self: center;
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.shelf-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px var(--sp-4);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  i {
+    display: block;
+    width: 6px;
+    height: 12px;
+  }
+}

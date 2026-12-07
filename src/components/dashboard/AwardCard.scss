@@ -259,6 +259,8 @@ $grid: repeating-linear-gradient(to right, var(--ac-grid) 0 1px, transparent 1px
   height: 38px;
   overflow: hidden;
   background: #f0ebe6;
+  // cut corners like every surface of the site (the bars on polls and book history too)
+  clip-path: polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px);
   color: var(--ultra-dark-wine);
   text-decoration: none;
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { awardPodium, antiAwardPodium } from './awards'
+import { awardPodium, antiAwardPodium, bookOfYearById } from './awards'
 import type { AwardVote } from '@/types'
 
 describe('awardPodium', () => {
@@ -58,5 +58,14 @@ describe('antiAwardPodium', () => {
 
   it('ignores years without the anti-award question', () => {
     expect(antiAwardPodium([v(1, null), v(2, null)])).toEqual([])
+  })
+})
+
+describe('bookOfYearById', () => {
+  it('maps each year\'s winner to its year', () => {
+    const v = (id: number, year: number, is_winner: boolean): AwardVote => ({
+      id, year, book_id: id, liked_votes: 1, disliked_votes: null, round2_votes: null, is_winner,
+    })
+    expect(bookOfYearById([v(52, 2023, true), v(53, 2023, false), v(91, 2024, true)])).toEqual({ 52: 2023, 91: 2024 })
   })
 })

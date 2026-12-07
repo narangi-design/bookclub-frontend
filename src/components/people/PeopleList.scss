@@ -1,0 +1,111 @@
+.pl-table {
+  @media (max-width: 639px) { display: none; }
+
+  .dtable-row { column-gap: var(--sp-4); }
+}
+
+.pl-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pl-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pl-title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pl-nick {
+  margin-top: 1px;
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+
+.pl-shelf {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pl-num { font-size: var(--text-sm); color: var(--color-text); }
+.pl-none { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+.pl-row--faded { opacity: 0.6; }
+
+.pl-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 18px var(--sp-4) var(--sp-2);
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: var(--cream);
+
+  span {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  em {
+    font-style: normal;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  &--phone { margin: 0 calc(-1 * var(--sp-4)); }
+}
+
+// ── Phone ─────────────────────────────────────────────────────────────────
+
+.pl-list {
+  margin-top: 10px;
+
+  @media (min-width: 640px) { display: none; }
+}
+
+.pl-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: var(--sp-3) var(--sp-4);
+  margin: 0 calc(-1 * var(--sp-4));
+  border-bottom: 1px solid var(--color-border-subtle);
+
+  &:active {
+    background: rgba(133, 43, 56, 0.06);
+
+    .pl-item-name { color: var(--color-accent); }
+  }
+}
+
+.pl-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pl-item-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pl-item-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 5px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.pl-item-chip { margin-top: 6px; }

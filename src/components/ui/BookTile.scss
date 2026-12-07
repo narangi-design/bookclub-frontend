@@ -1,0 +1,122 @@
+.tile {
+  position: relative;
+  width: 150px;
+  flex: none;
+  transition: transform var(--transition-base);
+
+  @media (max-width: 639px) {
+    width: 104px;
+  }
+
+  &:hover {
+    transform: translateY(-6px);
+
+    .tile-cover { filter: drop-shadow(0 14px 18px rgba(54, 18, 23, 0.28)); }
+    .tile-title { color: var(--color-accent); }
+  }
+
+  &--faded {
+    .tile-cover img { opacity: 0.5; filter: grayscale(0.6); }
+
+    .tile-title {
+      color: var(--color-text-muted);
+      text-decoration: line-through;
+      text-decoration-color: rgba(158, 91, 101, 0.5);
+    }
+  }
+}
+
+.tile-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.tile-cover {
+  --cut: 9px;
+  position: relative;
+  // The drop-shadow filter makes the cover its own stacking context, so the
+  // badge's z-index can't lift it over .tile-link from inside. Lift the whole
+  // cover instead, let clicks fall through to the link, and catch them only
+  // on the badge.
+  z-index: 2;
+  pointer-events: none;
+
+  .rec { pointer-events: auto; }
+  filter: drop-shadow(0 4px 8px rgba(54, 18, 23, 0.14));
+  transition: filter var(--transition-base);
+
+  @media (max-width: 639px) {
+    --cut: 6px;
+
+    .rec--badge { right: 6px; bottom: 6px; }
+    .rec--badge .rec-plate { min-width: 28px; height: 28px; padding: 0 6px; }
+    .rec--badge::after { content: ''; position: absolute; inset: -8px; }
+  }
+
+  img,
+  .tile-cover-empty {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+  }
+
+  .tile-cover-empty {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(150deg, var(--linen-light), var(--linen));
+    color: var(--color-text-muted);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+}
+
+.tile-title {
+  margin-top: var(--sp-3);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.3;
+  transition: color var(--transition-base);
+
+  @media (max-width: 639px) { margin-top: var(--sp-2); font-size: var(--text-xs); }
+}
+
+.tile-author {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+
+  @media (max-width: 639px) { font-size: 11px; }
+}
+
+.tile-date {
+  margin-top: 6px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+
+  @media (max-width: 639px) { margin-top: var(--sp-1); font-size: 11px; }
+}
+
+.tile-who {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-top: 1px;
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+
+  @media (max-width: 639px) { font-size: 11px; }
+}
+
+.tile-chip {
+  margin-top: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile:hover { transform: none; }
+}

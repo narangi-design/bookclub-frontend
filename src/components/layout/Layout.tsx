@@ -1,39 +1,40 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate, Link, useLocation } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
+import Icon, { type IconName } from '@/components/ui/Icon'
+import Spark from '@/components/ui/Spark'
+import Monogram from '@/components/ui/Monogram'
 import AccountModal from './AccountModal'
 import './Layout.scss'
 
-const navItems = [
-  { to: '/dashboard', label: 'Общее' },
-  { to: '/books', label: 'Книги' },
-  { to: '/authors', label: 'Авторы' },
-  { to: '/members', label: 'Участники' },
-  { to: '/stats', label: 'Всякая стата' },
-  { to: '/polls', label: 'Голосования' },
-  { to: '/awards', label: 'Премии' },
-  { to: '/recommendations', label: 'Рекомендации' },
+interface NavItem { to: string; label: string; icon: IconName }
+
+const navItems: NavItem[] = [
+  { to: '/dashboard', label: 'Общее', icon: 'home' },
+  { to: '/books', label: 'Книги', icon: 'books' },
+  { to: '/authors', label: 'Авторы', icon: 'authors' },
+  { to: '/members', label: 'Участники', icon: 'members' },
+  { to: '/stats', label: 'Всякая стата', icon: 'stats' },
+  { to: '/polls', label: 'Голосования', icon: 'polls' },
+  { to: '/awards', label: 'Премии', icon: 'awards' },
+  { to: '/recommendations', label: 'Рекомендации', icon: 'recs' },
 ]
 
-const bottomMainItems = [
-  { to: '/dashboard', label: 'Главная' },
-  { to: '/books', label: 'Книги' },
-  { to: '/authors', label: 'Авторы' },
+const bottomMainItems: NavItem[] = [
+  { to: '/dashboard', label: 'Главная', icon: 'home' },
+  { to: '/books', label: 'Книги', icon: 'books' },
+  { to: '/authors', label: 'Авторы', icon: 'authors' },
 ]
 
-const bottomDrawerItems = [
-  { to: '/members', label: 'Участники' },
-  { to: '/stats', label: 'Всякая стата' },
-  { to: '/polls', label: 'Голосования' },
-  { to: '/awards', label: 'Премии' },
-  { to: '/recommendations', label: 'Рекомендации' },
-]
+const drawerItems = navItems.filter(i => !bottomMainItems.some(m => m.to === i.to))
 
 export default function Layout() {
   const { user, isAuthed, logout } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [showAccount, setShowAccount] = useState(false)
   const [showDrawer, setShowDrawer] = useState(false)
+  const inDrawer = drawerItems.some(i => pathname.startsWith(i.to))
 
   function handleLogout() {
     logout()
@@ -43,17 +44,11 @@ export default function Layout() {
   return (
     <div className="shell">
       <aside className="navigation">
-        <Link to="/" className="brand">Книжный клуб</Link>
+        <Link to="/" className="brand"><Spark size={14} />Книжный клуб</Link>
         <nav className="nav">
-          {navItems.map(({ to, label }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                `nav-link${isActive ? ' nav-link--active' : ''}`
-              }
-            >
-              {label}
+          {navItems.map(({ to, label, icon }) => (
+            <NavLink key={to} to={to} className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}>
+              <Icon name={icon} size={18} />{label}
             </NavLink>
           ))}
         </nav>
@@ -61,68 +56,54 @@ export default function Layout() {
           <div className="account-bar">
             <span className="account-name">{user?.name}</span>
             <div className="account-actions">
-              <button className="account-btn" onClick={() => setShowAccount(true)} title="Настройки">⚙</button>
-              <button className="account-btn" onClick={handleLogout} title="Выйти">→</button>
+              <button className="account-btn" onClick={() => setShowAccount(true)} title="Настройки" aria-label="Настройки"><Icon name="settings" size={18} /></button>
+              <button className="account-btn" onClick={handleLogout} title="Выйти" aria-label="Выйти"><Icon name="logout" size={18} /></button>
             </div>
           </div>
         ) : (
           <div className="auth-hint">
-            <p className="auth-hint-text">Без авторизации мы не показываем имена участников</p>
-            <Link to="/login" className="login-link">Войти</Link>
+            <p className="auth-hint-text">Без входа имена участников зачёркнуты.</p>
+            <Link to="/login" className="login-link"><Icon name="login" size={18} />Войти</Link>
           </div>
         )}
       </aside>
 
-      <main className="main">
+      <main className="main" key={pathname}>
         <Outlet />
       </main>
 
-      {/* Mobile bottom nav */}
+      {/* Phone: bottom nav — three main sections, «Ещё» for the rest, account */}
       <nav className="bottom-nav">
-        {bottomMainItems.map(({ to, label }) => (
-          <NavLink
-            key={to}
-            to={to}
-            className={({ isActive }) =>
-              `bottom-nav-item${isActive ? ' bottom-nav-item--active' : ''}`
-            }
-          >
-            {label}
+        {bottomMainItems.map(({ to, label, icon }) => (
+          <NavLink key={to} to={to} onClick={() => setShowDrawer(false)}
+            className={({ isActive }) => `bottom-nav-item${isActive ? ' bottom-nav-item--active' : ''}`}>
+            <Icon name={icon} size={22} />{label}
           </NavLink>
         ))}
-
         <button
-          className={`bottom-nav-item bottom-nav-item--burger${showDrawer ? ' bottom-nav-item--active' : ''}`}
-          onClick={() => setShowDrawer(v => !v)}
+          className={`bottom-nav-item${showDrawer || inDrawer ? ' bottom-nav-item--active' : ''}`}
+          onClick={() => setShowDrawer(v => !v)} aria-expanded={showDrawer}
         >
-          ☰
+          <Icon name={showDrawer ? 'close' : 'menu'} size={22} />Ещё
         </button>
-
         {isAuthed ? (
-          <button className="bottom-nav-item bottom-nav-item--auth" onClick={() => setShowAccount(true)}>
-            <span className="bottom-nav-auth-name">{user?.name}</span>
+          <button className="bottom-nav-item" onClick={() => setShowAccount(true)}>
+            <Monogram name={user?.name ?? ''} size={22} letters={1} />Аккаунт
           </button>
         ) : (
-          <Link to="/login" className="bottom-nav-item">
-            Войти
+          <Link to="/login" className="bottom-nav-item bottom-nav-item--login">
+            <Icon name="login" size={22} />Войти
           </Link>
         )}
       </nav>
 
-      {/* Burger drawer */}
       {showDrawer && (
         <div className="drawer-overlay" onClick={() => setShowDrawer(false)}>
           <div className="drawer" onClick={e => e.stopPropagation()}>
-            {bottomDrawerItems.map(({ to, label }) => (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  `drawer-link${isActive ? ' drawer-link--active' : ''}`
-                }
-                onClick={() => setShowDrawer(false)}
-              >
-                {label}
+            {drawerItems.map(({ to, label, icon }) => (
+              <NavLink key={to} to={to} onClick={() => setShowDrawer(false)}
+                className={({ isActive }) => `drawer-link${isActive ? ' drawer-link--active' : ''}`}>
+                <Icon name={icon} size={20} />{label}
               </NavLink>
             ))}
           </div>

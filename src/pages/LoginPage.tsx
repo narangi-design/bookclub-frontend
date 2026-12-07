@@ -4,6 +4,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
 import { usePageTitle } from '@/hooks'
 import './LoginPage.scss'
+import stoneSweat from '@/assets/mascot/stone-sweat.webp'
+import Icon from '@/components/ui/Icon'
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 const TELEGRAM_BOT_USERNAME = import.meta.env.VITE_TELEGRAM_BOT_USERNAME as string | undefined
@@ -66,6 +68,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  // the password form is the fallback: folded away when Telegram login is on
+  const [showPassword, setShowPassword] = useState(!TELEGRAM_BOT_USERNAME)
   const [tgStatus, setTgStatus] = useState<'idle' | 'loading' | 'success' | 'error' | 'timeout'>('idle')
   const [tgError, setTgError] = useState<string | null>(null)
   const [useFallback, setUseFallback] = useState(false)
@@ -238,18 +242,20 @@ export default function LoginPage() {
     <div className="login-page">
       <nav className="login-nav">
         {canGoBack && (
-          <button className="login-nav-back" onClick={() => navigate(-1)}>← Назад</button>
+          <button className="login-nav-back" onClick={() => navigate(-1)}><Icon name="back" size={16} />Назад</button>
         )}
         <Link to="/dashboard" className="login-nav-home">На главную</Link>
       </nav>
 
       <div className="login-card">
         <div className="login-header">
-          <h1 className="login-title">Книжный клуб</h1>
-          <p className="login-subtitle">Войдите, чтобы видеть ссылки на записи заседаний и имена участников</p>
+          <img src={stoneSweat} alt="" className="login-stone" />
+          <h1 className="login-title">Я вас не узнаю.</h1>
+          <p className="login-subtitle">Войдите — и я покажу, кто какие книги предлагал, и дам ссылки на записи встреч.</p>
         </div>
         {TELEGRAM_BOT_USERNAME && TELEGRAM_BOT_ID && !useFallback && (
           <a className="login-telegram-button" href={telegramAuthUrl()} onClick={handleTelegramRedirectClick}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 4.2L2.9 11.4c-1 .4-1 1.6 0 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.4 4.9 3.6c.6.4 1.4.1 1.6-.6L23 5.4c.2-.9-.7-1.6-1.5-1.2zM9.8 14.6l-.4 3.9-1.4-4.6 10-6.3z" /></svg>
             Войти через Telegram
           </a>
         )}
@@ -264,9 +270,11 @@ export default function LoginPage() {
           </p>
         )}
         {TELEGRAM_BOT_USERNAME && (
-          <div className="login-divider"><span>или войдите по старому логину</span></div>
+          <button type="button" className={`login-more${showPassword ? ' login-more--open' : ''}`} onClick={() => setShowPassword(v => !v)} aria-expanded={showPassword}>
+            или по логину и паролю<Icon name="chevron" size={14} />
+          </button>
         )}
-        <form className="login-form" onSubmit={handleSubmit}>
+        {showPassword && <form className="login-form" onSubmit={handleSubmit}>
           <input
             className="login-input"
             type="text"
@@ -286,7 +294,7 @@ export default function LoginPage() {
           <button className="login-button" type="submit" disabled={loading}>
             {loading ? 'Входим...' : 'Войти'}
           </button>
-        </form>
+        </form>}
         {error && <p className="login-error">{error}</p>}
       </div>
     </div>
