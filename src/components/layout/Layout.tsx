@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, Suspense } from 'react'
 import { NavLink, Outlet, useNavigate, Link, useLocation } from 'react-router-dom'
 import { useAuth } from '@/context/useAuth'
 import Icon, { type IconName } from '@/components/ui/Icon'
@@ -69,7 +69,9 @@ export default function Layout() {
       </aside>
 
       <main className="main" key={pathname}>
-        <Outlet />
+        <Suspense fallback={null}>
+          <Outlet />
+        </Suspense>
       </main>
 
       {/* Phone: bottom nav — three main sections, «Ещё» for the rest, account */}

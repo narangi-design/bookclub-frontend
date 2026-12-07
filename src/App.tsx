@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { QueryClient } from '@tanstack/react-query'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
@@ -7,21 +7,24 @@ import { AuthProvider } from '@/context/AuthContext'
 import { useAuth } from '@/context/useAuth'
 import Layout from '@/components/layout/Layout'
 import DashboardPage from '@/pages/DashboardPage'
-import BooksPage from '@/pages/BooksPage'
-import BookPage from '@/pages/BookPage'
-import AuthorPage from '@/pages/AuthorPage'
-import AuthorsPage from '@/pages/AuthorsPage'
-import MembersPage from '@/pages/MembersPage'
-import MemberPage from '@/pages/MemberPage'
-import PollsPage from '@/pages/PollsPage'
-import StatsPage from '@/pages/StatsPage'
 import LoginPage from '@/pages/LoginPage'
-import SurveyPage from '@/pages/SurveyPage'
-import SurveyResultsPage from '@/pages/SurveyResultsPage'
-import RecommendationsPage from '@/pages/RecommendationsPage'
-import AwardsPage from '@/pages/AwardsPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import SurveyGate from '@/components/survey/SurveyGate'
+
+// Every other page is its own chunk, fetched on first visit — the stats page
+// alone brings Recharts. Layout's <Suspense> keeps the header while one loads.
+const BooksPage           = lazy(() => import('@/pages/BooksPage'))
+const BookPage            = lazy(() => import('@/pages/BookPage'))
+const AuthorsPage         = lazy(() => import('@/pages/AuthorsPage'))
+const AuthorPage          = lazy(() => import('@/pages/AuthorPage'))
+const MembersPage         = lazy(() => import('@/pages/MembersPage'))
+const MemberPage          = lazy(() => import('@/pages/MemberPage'))
+const PollsPage           = lazy(() => import('@/pages/PollsPage'))
+const StatsPage           = lazy(() => import('@/pages/StatsPage'))
+const SurveyPage          = lazy(() => import('@/pages/SurveyPage'))
+const SurveyResultsPage   = lazy(() => import('@/pages/SurveyResultsPage'))
+const RecommendationsPage = lazy(() => import('@/pages/RecommendationsPage'))
+const AwardsPage          = lazy(() => import('@/pages/AwardsPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -55,6 +58,7 @@ export default function App() {
       <AuthProvider>
         <BrowserRouter>
           <ScrollToTop />
+          <Suspense fallback={null}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/" element={<Layout />}>
@@ -82,6 +86,7 @@ export default function App() {
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
+          </Suspense>
         </BrowserRouter>
       </AuthProvider>
     </PersistQueryClientProvider>
