@@ -100,3 +100,26 @@ export function fetchTiebreakVote(): Promise<{ book_id: number | null }> {
 export function submitTiebreakVote(book_id: number): Promise<{ ok: true }> {
   return authPut('/api/survey/tiebreak/vote', { book_id })
 }
+
+/** What the api's logins return: the JWT and who it belongs to */
+export interface Session {
+  access_token: string
+  user_id: number
+  name: string
+  member_id: number | null
+}
+
+/**
+ * The Mini App's login with its signed initData. Not a throwing helper: the
+ * caller needs the status — 403 means "not in the club chat", its own screen.
+ */
+export async function loginWithWebAppInitData(initData: string): Promise<{ session: Session } | { status: number; detail: string | null }> {
+  const res = await fetch(`${BASE_URL}/api/auth/telegram-webapp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ init_data: initData }),
+  })
+  if (res.ok) return { session: await res.json() }
+  const body = await res.json().catch(() => ({}))
+  return { status: res.status, detail: body.detail ?? null }
+}

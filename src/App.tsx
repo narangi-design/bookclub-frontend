@@ -25,6 +25,7 @@ const SurveyPage          = lazy(() => import('@/pages/SurveyPage'))
 const SurveyResultsPage   = lazy(() => import('@/pages/SurveyResultsPage'))
 const RecommendationsPage = lazy(() => import('@/pages/RecommendationsPage'))
 const AwardsPage          = lazy(() => import('@/pages/AwardsPage'))
+const MiniAppPage         = lazy(() => import('@/pages/MiniAppPage'))
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -61,6 +62,8 @@ export default function App() {
           <Suspense fallback={null}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            {/* the Telegram Mini App — its own screen, no site header */}
+            <Route path="/app/*" element={<MiniAppPage />} />
             <Route path="/" element={<Layout />}>
               <Route index element={<Navigate to="/dashboard" replace />} />
               <Route path="dashboard" element={<DashboardPage />} />
