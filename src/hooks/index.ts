@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   fetchMembers, fetchBooks, fetchClubStatus, fetchPolls, fetchPollVotes, fetchAwardVotes, fetchAwardEvents, fetchAuthors,
   fetchSurveyMeta, fetchSurveyCandidates, fetchSurveyResponse, submitSurveyResponse,
-  fetchSurveyOpenTexts, fetchTiebreak, fetchTiebreakVote, submitTiebreakVote, fetchRecommendations,
+  fetchSurveyOpenTexts, fetchTiebreak, fetchTiebreakVote, submitTiebreakVote, fetchRecommendations, fetchNextMeeting,
 } from '@/api'
 import { useAuth } from '@/context/useAuth'
 import type { MemberVisibility, SurveyResponse } from '@/types'
@@ -22,6 +22,12 @@ export function useMembers() {
 
 export function useRecommendations() {
   return useQuery({ queryKey: ['recommendations'], queryFn: fetchRecommendations })
+}
+
+/** The next meeting (members only); rechecked on mount — a /meeting can set or move it any time */
+export function useNextMeeting() {
+  const { isAuthed } = useAuth()
+  return useQuery({ queryKey: ['nextMeeting'], queryFn: fetchNextMeeting, enabled: isAuthed, staleTime: 0 })
 }
 
 export function useBooks() {

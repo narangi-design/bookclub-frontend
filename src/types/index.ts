@@ -73,6 +73,13 @@ export interface AwardVote {
   is_winner: boolean
 }
 
+/** The next club meeting, as the bot's confirmed /meeting saved it — null once it has passed or before any */
+export interface NextMeeting {
+  starts_at: string               // ISO datetime
+  zoom_url: string | null
+  announcement_url: string | null // the bot's announcement in the club chat
+}
+
 export interface SurveyMeta {
   year: number
   deadline: string           // ISO datetime string

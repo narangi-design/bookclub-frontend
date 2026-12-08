@@ -1,18 +1,18 @@
 import './MiniAppPage.scss'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Route, Routes } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/context/useAuth'
 import { loginWithWebAppInitData } from '@/api'
-import { greetingName, type TelegramWebApp } from '@/utils'
+import { greetingName, telegramWebApp, type TelegramWebApp } from '@/utils'
+import MiniAppHome from '@/components/miniapp/MiniAppHome'
 import stone from '@/assets/mascot/stone.webp'
 import stoneSweat from '@/assets/mascot/stone-sweat.webp'
 
 const SDK_URL = 'https://telegram.org/js/telegram-web-app.js'
 const CREAM = '#FAF7F2'
-
-declare global {
-  interface Window { Telegram?: { WebApp?: TelegramWebApp } }
-}
+// Telegram's loading screen stays at most this long, even if the home's data is slow
+const READY_CAP_MS = 3000
 
 // One load per page: StrictMode runs effects twice, and the SDK reads the
 // launch parameters from the URL once, on load.
@@ -36,26 +36,31 @@ type State =
   | { kind: 'error'; detail: string }
   | { kind: 'ready'; name: string | null }
 
+// Where the launch ended, kept for the page's life: going to a site page and
+// back remounts this component, and must not log in again.
+let outcome: State | null = null
+
 /**
  * The Telegram Mini App (t.me/EliteBookClubBot/app → /app). Logs in by
  * itself with the signed initData Telegram hands it — no login screen —
- * then shows the app. For now the home screen is a stub.
+ * then shows the app. «Добавить книгу» and «Мои книги» are stubs for now.
  */
 export default function MiniAppPage() {
-  const [state, setState] = useState<State>({ kind: 'loading' })
-  const [webApp, setWebApp] = useState<TelegramWebApp | null>(null)
+  const [state, setState] = useState<State>(() => outcome ?? { kind: 'loading' })
   const { login } = useAuth()
   const queryClient = useQueryClient()
   const started = useRef(false)
 
   useEffect(() => {
-    if (started.current) return
+    if (outcome || started.current) return
     started.current = true
+    const finish = (s: State) => { outcome = s; setState(s) }
 
     loadTelegramSdk().then(async app => {
-      if (!app?.initData) return setState({ kind: 'outside' })
-      setWebApp(app)
-      app.ready()
+      if (!app?.initData) return finish({ kind: 'outside' })
+      // ready() comes later — Telegram keeps its own loading screen until the
+      // first screen has its content (MiniAppHome), or the cap below
+      setTimeout(() => app.ready(), READY_CAP_MS)
       app.expand()
       app.setHeaderColor?.(CREAM)
       app.setBackgroundColor?.(CREAM)
@@ -65,16 +70,19 @@ export default function MiniAppPage() {
         const { session } = result
         login({ user_id: session.user_id, name: session.name, auth_method: 'telegram', member_id: session.member_id }, session.access_token)
         await queryClient.invalidateQueries()
-        setState({ kind: 'ready', name: greetingName(app.initDataUnsafe.user) })
+        finish({ kind: 'ready', name: greetingName(app.initDataUnsafe.user) })
       } else if (result.status === 403) {
-        setState({ kind: 'not-member' })
+        app.ready()
+        finish({ kind: 'not-member' })
       } else {
+        // not kept: reopening the screen tries again
+        app.ready()
         setState({ kind: 'error', detail: result.detail ?? 'Не получилось войти' })
       }
     })
   }, [login, queryClient])
 
-  const close = () => webApp?.close()
+  const close = () => telegramWebApp()?.close()
 
   return (
     <div className="miniapp">
@@ -99,10 +107,12 @@ export default function MiniAppPage() {
       )}
 
       {state.kind === 'ready' && (
-        <div className="miniapp-body">
-          <h1 className="miniapp-hello">{state.name ? `Привет, ${state.name}!` : 'Привет!'}</h1>
-          <p className="miniapp-muted">Главный экран скоро будет здесь.</p>
-        </div>
+        <Routes>
+          <Route index element={<MiniAppHome name={state.name} />} />
+          <Route path="*" element={
+            <StoneScreen image={stone} title="Скоро будет">Этот экран ещё рисуется. Пока — через бота: /add и /my_books.</StoneScreen>
+          } />
+        </Routes>
       )}
     </div>
   )
@@ -117,7 +127,10 @@ function StoneScreen({ image, title, children, action }: {
   return (
     <>
       <div className="miniapp-body miniapp-stone-screen">
-        <img className="miniapp-stone" src={image} alt="Клубный камень" />
+        <div className="miniapp-stone-wrap">
+          <img className="miniapp-stone" src={image} alt="Клубный камень" />
+          <span className="miniapp-stone-shadow" aria-hidden="true" />
+        </div>
         <h1 className="miniapp-say-title">{title}</h1>
         <p className="miniapp-say-text">{children}</p>
       </div>

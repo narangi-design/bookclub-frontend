@@ -1,4 +1,4 @@
-import type { ClubStatus, Member, Book, Poll, PollVote, AwardVote, AwardEvent, Author, SurveyMeta, SurveyResponse, Tiebreak, Recommendation } from '@/types'
+import type { ClubStatus, Member, Book, Poll, PollVote, AwardVote, AwardEvent, Author, SurveyMeta, SurveyResponse, Tiebreak, Recommendation, NextMeeting } from '@/types'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 const TOKEN_KEY = 'bookclub_token'
@@ -37,6 +37,12 @@ export function fetchMembers(): Promise<Member[]> {
 
 export function fetchRecommendations(): Promise<Recommendation[]> {
   return authGet('/api/recommendations')
+}
+
+/** Members only — it carries the club's Zoom link */
+export async function fetchNextMeeting(): Promise<NextMeeting | null> {
+  const { meeting } = await authGet<{ meeting: NextMeeting | null }>('/api/meetings/next')
+  return meeting
 }
 
 export function fetchBooks(): Promise<Book[]> {

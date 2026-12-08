@@ -9,7 +9,7 @@ const TOKEN_KEY = 'bookclub_token'
 // on login, logout and a rejected token, so the next person on this browser
 // never sees them — public ones (books, polls, …) stay cached. Keep in sync
 // with the auth-only hooks in src/hooks.
-const PRIVATE_QUERY_KEYS = ['members', 'recommendations', 'surveyResponse', 'tiebreakVote']
+const PRIVATE_QUERY_KEYS = ['members', 'recommendations', 'surveyResponse', 'tiebreakVote', 'nextMeeting']
 
 
 export function AuthProvider({ children }: { children: ReactNode }) {

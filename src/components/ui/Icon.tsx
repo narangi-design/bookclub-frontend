@@ -18,6 +18,8 @@ const PATHS = {
   external: <path d="M13 4h7v7M20 4l-9 9M17 14v6H4V7h6" />,
   chevron: <path d="M6 9l6 6 6-6" />,
   play: <path d="M8 5.5l11 6.5-11 6.5z" />,
+  plus: <path d="M12 4v16M4 12h16" />,
+  video: <path d="M3 6h12v12H3zM15 10l6-3v10l-6-3" />,
   search: <><circle cx="10.5" cy="10.5" r="6.2" /><path d="M15 15l5 5" /></>,
 } as const
 

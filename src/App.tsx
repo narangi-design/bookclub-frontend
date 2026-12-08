@@ -10,6 +10,7 @@ import DashboardPage from '@/pages/DashboardPage'
 import LoginPage from '@/pages/LoginPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import SurveyGate from '@/components/survey/SurveyGate'
+import TelegramBackButton from '@/components/miniapp/TelegramBackButton'
 
 // Every other page is its own chunk, fetched on first visit — the stats page
 // alone brings Recharts. Layout's <Suspense> keeps the header while one loads.
@@ -59,6 +60,7 @@ export default function App() {
       <AuthProvider>
         <BrowserRouter>
           <ScrollToTop />
+          <TelegramBackButton />
           <Suspense fallback={null}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />

@@ -1,0 +1,123 @@
+@use '../../styles/cut' as *;
+
+// The Mini App's home — the canvas mockup «Мини-приложение в Telegram»:
+// every surface a chamfered frame with the linen hairline, the award plate
+// in a gold one.
+
+.mh { gap: var(--sp-4); }
+
+.mh-name { color: var(--color-text-subtle); } // green = a name
+.mh-wine { color: var(--color-accent); }
+.mh-amber { color: var(--amber); }
+.mh-muted {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.mh-meeting {
+  @include frame(12px);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 6px 16px;
+  min-height: 56px;
+}
+
+.mh-meeting-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.mh-meeting-title {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.mh-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mh-award {
+  @include frame(12px, linear-gradient(135deg, #ecc977, var(--amber) 45%, var(--amber-light) 70%, #8a5f14), #fbf8f3);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 14px 16px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.mh-award-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mh-award-eyebrow {
+  color: var(--amber);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mh-award-title {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.mh-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.mh-action {
+  @include frame(10px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: none;
+
+  &:active::before { background: var(--color-accent-subtle); }
+}
+
+// First open: the blocks rise in one after another once the data is there —
+// the class is set only then, so the animation isn't spent while hidden
+// (Telegram's own loading screen covers the wait before that)
+.mh--waiting { visibility: hidden; }
+
+@keyframes mh-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mh--rise > :not(.mh-actions) {
+    animation: mh-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    @for $i from 1 through 6 { &:nth-child(#{$i}) { animation-delay: #{($i - 1) * 70ms}; } }
+  }
+
+  .mh--rise .mh-action {
+    animation: mh-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    @for $i from 1 through 4 { &:nth-child(#{$i}) { animation-delay: #{240ms + ($i - 1) * 50ms}; } }
+  }
+}
