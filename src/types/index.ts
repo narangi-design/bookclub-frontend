@@ -152,9 +152,29 @@ export interface Recommendation {
   id: number
   message_url: string
   author_member_id: number
-  saved_by_member_id: number | null
+  saved_by_member_id: number | null   // null: written in the Mini App («через приложение»)
   text: string
   entities: TelegramEntity[]
   message_date: string
   created_at: string
 }
+
+/** An active book /add would refuse a title for — the Mini App shows it as the member types */
+export interface DuplicateBook {
+  id: number
+  title: string
+  author_name: string | null
+  cover_url: string | null
+  status: Book['status']
+  added_by: string | null
+}
+
+/** A cover candidate from Google Books / LitRes; (source, ref_id) is what the api saves it by */
+export interface CoverCandidate {
+  source: string
+  ref_id: string
+  url: string
+}
+
+/** POST /api/app/books: added, or refused as a duplicate */
+export type AddBookResult = { ok: true; book_id: number } | { exists: true; existing_title: string }

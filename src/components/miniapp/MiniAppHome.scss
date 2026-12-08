@@ -100,6 +100,18 @@
   &:active::before { background: var(--color-accent-subtle); }
 }
 
+.mh-site {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
 // First open: the blocks rise in one after another once the data is there —
 // the class is set only then, so the animation isn't spent while hidden
 // (Telegram's own loading screen covers the wait before that)

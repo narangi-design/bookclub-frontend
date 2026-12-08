@@ -1,0 +1,92 @@
+@use '../../styles/cut' as *;
+
+// The Mini App's confirm (the canvas mockup's state Д) and the row ✕ that opens it:
+// a chamfered frame over the site's overlay, the main button, the login page's
+// secondary button. «Мои книги» and «Порекомендовать» share them.
+
+.cd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-6);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.cd-modal {
+  @include frame(14px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  width: 100%;
+  max-width: 400px;
+  padding: var(--sp-6);
+}
+
+.cd-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cd-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cd-text { margin: 0; font-size: var(--text-sm); line-height: 1.5; }
+.cd-note { margin-top: calc(-1 * var(--sp-2)); color: var(--color-text-muted); }
+.cd-error { margin: 0; color: var(--color-accent); font-size: var(--text-sm); font-weight: 600; }
+
+.cd-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+// the login page's secondary button
+.cd-secondary {
+  height: 44px;
+  border: none;
+  background: var(--color-accent-subtle);
+  color: var(--wine);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  @include cut(6px);
+
+  &:disabled { opacity: 0.6; cursor: default; }
+}
+
+.cd-remove,
+.cd-remove-gap {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+// above a row's overlay link
+.cd-remove {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+
+  span {
+    @include frame(5px);
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+  }
+}

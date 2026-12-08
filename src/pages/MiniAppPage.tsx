@@ -1,11 +1,16 @@
 import './MiniAppPage.scss'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/context/useAuth'
 import { loginWithWebAppInitData } from '@/api'
-import { greetingName, telegramWebApp, type TelegramWebApp } from '@/utils'
+import { chatName, greetingName, telegramWebApp, type TelegramWebApp } from '@/utils'
 import MiniAppHome from '@/components/miniapp/MiniAppHome'
+import AddBook from '@/components/miniapp/AddBook'
+import MyBooks from '@/components/miniapp/MyBooks'
+import Recommend from '@/components/miniapp/Recommend'
+import BottomBar from '@/components/miniapp/BottomBar'
+import StoneScreen from '@/components/miniapp/StoneScreen'
 import stone from '@/assets/mascot/stone.webp'
 import stoneSweat from '@/assets/mascot/stone-sweat.webp'
 
@@ -34,7 +39,7 @@ type State =
   | { kind: 'outside' }           // opened in a browser, not from Telegram
   | { kind: 'not-member' }        // Telegram user, but not in the club chat
   | { kind: 'error'; detail: string }
-  | { kind: 'ready'; name: string | null }
+  | { kind: 'ready'; name: string | null; chatName: string | null } // greeting; how the bot's posts name them
 
 // Where the launch ended, kept for the page's life: going to a site page and
 // back remounts this component, and must not log in again.
@@ -43,7 +48,7 @@ let outcome: State | null = null
 /**
  * The Telegram Mini App (t.me/EliteBookClubBot/app → /app). Logs in by
  * itself with the signed initData Telegram hands it — no login screen —
- * then shows the app. «Добавить книгу» and «Мои книги» are stubs for now.
+ * then shows the app.
  */
 export default function MiniAppPage() {
   const [state, setState] = useState<State>(() => outcome ?? { kind: 'loading' })
@@ -70,7 +75,7 @@ export default function MiniAppPage() {
         const { session } = result
         login({ user_id: session.user_id, name: session.name, auth_method: 'telegram', member_id: session.member_id }, session.access_token)
         await queryClient.invalidateQueries()
-        finish({ kind: 'ready', name: greetingName(app.initDataUnsafe.user) })
+        finish({ kind: 'ready', name: greetingName(app.initDataUnsafe.user), chatName: chatName(app.initDataUnsafe.user) })
       } else if (result.status === 403) {
         app.ready()
         finish({ kind: 'not-member' })
@@ -95,13 +100,13 @@ export default function MiniAppPage() {
       )}
 
       {state.kind === 'not-member' && (
-        <StoneScreen image={stoneSweat} title="Это приложение для участников клуба" action={{ label: 'Закрыть', onClick: close }}>
+        <StoneScreen image={stoneSweat} title="Это приложение для участников клуба" bottom={<BottomBar main={{ label: 'Закрыть', onClick: close }} />}>
           Я пускаю сюда только тех, кто состоит в чате книжного клуба. Если ты из клуба — попроси добавить тебя в чат и открой меня снова.
         </StoneScreen>
       )}
 
       {state.kind === 'error' && (
-        <StoneScreen image={stoneSweat} title="Не получилось войти" action={{ label: 'Закрыть', onClick: close }}>
+        <StoneScreen image={stoneSweat} title="Не получилось войти" bottom={<BottomBar main={{ label: 'Закрыть', onClick: close }} />}>
           {state.detail}. Закрой меня и открой снова — обычно это помогает.
         </StoneScreen>
       )}
@@ -109,36 +114,14 @@ export default function MiniAppPage() {
       {state.kind === 'ready' && (
         <Routes>
           <Route index element={<MiniAppHome name={state.name} />} />
+          <Route path="add" element={<AddBook name={state.chatName} />} />
+          <Route path="my" element={<MyBooks />} />
+          <Route path="recommend" element={<Recommend name={state.chatName} />} />
           <Route path="*" element={
-            <StoneScreen image={stone} title="Скоро будет">Этот экран ещё рисуется. Пока — через бота: /add и /my_books.</StoneScreen>
+            <StoneScreen image={stone} title="Тут пусто">Такого экрана в приложении нет.</StoneScreen>
           } />
         </Routes>
       )}
     </div>
-  )
-}
-
-function StoneScreen({ image, title, children, action }: {
-  image: string
-  title: string
-  children: ReactNode
-  action?: { label: string; onClick: () => void }
-}) {
-  return (
-    <>
-      <div className="miniapp-body miniapp-stone-screen">
-        <div className="miniapp-stone-wrap">
-          <img className="miniapp-stone" src={image} alt="Клубный камень" />
-          <span className="miniapp-stone-shadow" aria-hidden="true" />
-        </div>
-        <h1 className="miniapp-say-title">{title}</h1>
-        <p className="miniapp-say-text">{children}</p>
-      </div>
-      {action && (
-        <div className="miniapp-bottom">
-          <button type="button" className="miniapp-main-button" onClick={action.onClick}>{action.label}</button>
-        </div>
-      )}
-    </>
   )
 }

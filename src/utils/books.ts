@@ -1,4 +1,5 @@
 // Books: per-year/month/country breakdowns, time to election, a book's history
+import type { ChipTone } from '@/components/ui/Chip'
 import type { Book, Poll, PollVote, AwardVote, AwardEvent, BookHistoryEvent } from '@/types'
 
 /**
@@ -132,4 +133,11 @@ export function queueYears(books: Book[], now: Date = new Date()): number | null
 /** When the earliest of these books was added to the list. */
 export function firstAddedAt(books: Book[]): string | null {
   return books.map(b => b.added_at).filter((d): d is string => !!d).sort()[0] ?? null
+}
+
+/** One book's status as its chip says it: label and tone («Прочитана», read) */
+export const BOOK_STATUS: Record<Book['status'], [string, ChipTone]> = {
+  read: ['Прочитана', 'read'],
+  to_read: ['В очереди', 'queue'],
+  removed: ['Выбыла', 'removed'],
 }

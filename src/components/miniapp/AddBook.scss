@@ -1,0 +1,346 @@
+@use '../../styles/cut' as *;
+
+// «Добавить книгу» — the canvas mockups «Мини-приложение» (screens 2–4 and
+// the states Б, В, Г): fields like the login form's, surfaces as chamfered
+// frames, the chat post as a frame of its own.
+
+.ab { gap: var(--sp-4); }
+
+.ab-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.ab-sub { margin: 4px 0 0; font-size: var(--text-sm); }
+.ab-muted { color: var(--color-text-muted); font-size: 12px; }
+.ab-center { text-align: center; margin: 0; }
+.ab-hint { margin: 0; }
+.ab-name { color: var(--color-text-subtle); } // green = a name
+.ab-error { margin: 0; color: var(--color-accent); font-size: var(--text-sm); font-weight: 600; }
+.ab-dim { opacity: 0.5; }
+
+.ab-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ab-label {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+// the login form's input
+.ab-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  background: var(--white);
+  font-family: var(--font-body);
+  font-size: 16px; // ≥16px keeps iOS from zooming in on focus
+  color: var(--color-text);
+  outline: none;
+  @include cut(6px);
+
+  &:focus { border-color: var(--color-accent); }
+}
+
+.ab-author { position: relative; }
+
+.ab-suggest {
+  @include frame(8px);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin-top: 4px;
+  padding: 4px 0;
+  filter: drop-shadow(0 8px 18px rgba(54, 18, 23, 0.14));
+}
+
+.ab-suggest-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+
+  &:active { background: var(--color-accent-subtle); }
+}
+
+.ab-suggest-new {
+  border-top: 1px solid var(--color-border-subtle);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.ab-notice {
+  @include frame(12px, var(--color-border), #fbf8f3);
+  padding: 14px 16px 4px;
+}
+
+.ab-notice-title {
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.ab-book {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: center;
+  margin-top: 10px;
+}
+
+.ab-book-text { flex: 1; min-width: 0; }
+.ab-book-title { font-size: var(--text-sm); font-weight: 700; line-height: 1.25; }
+
+.ab-book-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: 5px;
+  font-size: 11px;
+}
+
+.ab-link {
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+// the login page's secondary button
+.ab-secondary {
+  padding: 11px 0;
+  border: none;
+  background: var(--color-accent-subtle);
+  color: var(--wine);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  @include cut(6px);
+
+  &:disabled { opacity: 0.6; cursor: default; }
+}
+
+.ab-found { margin: 0; font-size: var(--text-sm); font-weight: 600; }
+
+.ab-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 3px;
+}
+
+.ab-skeleton {
+  aspect-ratio: 2 / 3;
+  background: linear-gradient(160deg, var(--color-border-subtle), #efe9e1);
+  @include cut(5px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ab-skeleton { animation: ab-pulse 1.4s ease-in-out infinite alternate; }
+  .ab-skeleton:nth-child(2) { animation-delay: 0.2s; }
+  .ab-skeleton:nth-child(3) { animation-delay: 0.4s; }
+}
+
+@keyframes ab-pulse { to { opacity: 0.45; } }
+
+.ab-cover {
+  position: relative;
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    @include cut(5px);
+  }
+
+  &--picked img { outline: 3px solid var(--color-accent); outline-offset: -3px; }
+}
+
+.ab-cover-pick {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.ab-cover-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: var(--color-accent);
+  color: var(--white);
+  pointer-events: none;
+  @include cut(4px);
+}
+
+// opens the cover full screen; 36px plate in a 44px tap area
+.ab-cover-zoom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    z-index: -1;
+    background: rgba(255, 255, 255, 0.92);
+    @include cut(5px);
+  }
+
+  isolation: isolate;
+}
+
+// a cover over the whole screen
+.ab-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: #1d1416;
+  color: var(--white);
+}
+
+.ab-viewer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 8px 0 18px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.ab-viewer-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 18px;
+
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    @include cut(6px);
+  }
+}
+
+.ab-viewer-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--white);
+  cursor: pointer;
+}
+
+.ab-viewer-prev,
+.ab-viewer-next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    z-index: -1;
+    background: rgba(20, 8, 10, 0.55);
+    @include cut(6px);
+  }
+}
+
+.ab-viewer-prev { left: 4px; }
+.ab-viewer-next { right: 4px; }
+
+.ab-viewer-bottom { padding: 10px 18px calc(26px + env(safe-area-inset-bottom)); }
+
+// the chat post as the club will see it
+.ab-post {
+  @include frame(12px);
+  overflow: hidden;
+}
+
+.ab-post-cover {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  background: var(--color-border-subtle);
+}
+
+.ab-post-body {
+  padding: 12px 16px 4px;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+
+  p { margin: 0 0 8px; }
+}
+
+.ab-post-from {
+  margin-bottom: 4px;
+  color: var(--color-accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ab-post-button {
+  display: block;
+  width: calc(100% - 24px);
+  margin: 0 12px 12px;
+  padding: 10px 0;
+  border: none;
+  background: var(--color-accent-subtle);
+  color: var(--wine);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  @include cut(6px);
+}

@@ -77,10 +77,12 @@ export default function MiniAppHome({ name }: { name: string | null }) {
 
       <div className="mh-actions">
         <Action to="/app/add" icon="plus" label="Добавить книгу" />
+        <Action to="/app/recommend" icon="recs" label="Порекомендовать" />
         <Action to="/app/my" icon="books" label="Мои книги" />
         <Action to="/books" icon="menu" label="Все книги" />
-        <Action to="/dashboard" icon="home" label="Сайт клуба" />
       </div>
+
+      <Link to="/dashboard" className="mh-site">Сайт клуба<Icon name="back" size={16} className="icon-forward" /></Link>
     </div>
   )
 }

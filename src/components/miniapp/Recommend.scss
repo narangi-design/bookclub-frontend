@@ -1,0 +1,136 @@
+@use '../../styles/cut' as *;
+
+// «Порекомендовать» — the canvas mockup's screen 5: one field, then the chat
+// post and the site card as frames. The quote's wine rule is the site's
+// recommendation card's.
+
+.rc { gap: var(--sp-4); }
+
+.rc-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.rc-sub { margin: 4px 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+.rc-muted { color: var(--color-text-muted); font-size: 12px; }
+.rc-name { color: var(--color-text-subtle); } // green = a name
+.rc-error { margin: 0; color: var(--color-accent); font-size: var(--text-sm); font-weight: 600; }
+
+.rc-field { display: flex; flex-direction: column; gap: 6px; }
+.rc-label { font-size: 12px; font-weight: 700; margin-bottom: -8px; }
+.rc-field .rc-label { margin-bottom: 0; }
+
+// the login form's input, grown into a text area
+.rc-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  background: var(--white);
+  font-family: var(--font-body);
+  font-size: 16px; // ≥16px keeps iOS from zooming in on focus
+  line-height: 1.45;
+  color: var(--color-text);
+  resize: vertical;
+  outline: none;
+  @include cut(6px);
+
+  &:focus { border-color: var(--color-accent); }
+  &::placeholder { color: var(--color-text-muted); }
+}
+
+.rc-post {
+  @include frame(12px);
+  padding: 12px 16px;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+
+  p { margin: 0 0 6px; }
+
+  blockquote {
+    margin: 0 0 8px;
+    padding: 2px 0 2px 10px;
+    border-left: 2px solid var(--color-accent);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+.rc-post-from {
+  margin-bottom: 4px;
+  color: var(--color-accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rc-post-button {
+  margin-top: 4px;
+  padding: 10px 0;
+  background: var(--color-accent-subtle);
+  color: var(--wine);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-align: center;
+  @include cut(6px);
+}
+
+.rc-card {
+  @include frame(12px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  font-size: var(--text-sm);
+}
+
+.rc-card-head { font-weight: 700; }
+
+.rc-quote {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--color-accent);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+// the member's own, below the form: «Мои книги»' 64px rows, the text two lines
+.rc-mine { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-4); }
+.rc-mine-title { margin: 0; font-size: 18px; font-weight: 700; }
+.rc-list { display: flex; flex-direction: column; }
+
+.rc-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 64px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+// the whole row opens the post; the ✕ sits above it
+.rc-row-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.rc-row-text { flex: 1; min-width: 0; }
+
+.rc-row-quote,
+.rc-quote-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.rc-row-quote { font-size: var(--text-sm); line-height: 1.35; margin-bottom: 2px; }
+.rc-quote-clamp { -webkit-line-clamp: 4; }

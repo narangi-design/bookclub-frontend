@@ -1,0 +1,42 @@
+@use '../../styles/cut' as *;
+
+// «Мои книги» — the canvas mockup's screen 6 and states Д (confirm) and Е (empty):
+// 64px rows like the site's tables, the tab row from FilterBar; the ✕ and the
+// confirm are ConfirmDialog's.
+
+.mb { gap: var(--sp-4); }
+.mb .filter-row { margin-bottom: 0; }
+
+.mb-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.mb-sub { margin: 4px 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+.mb-muted { color: var(--color-text-muted); font-size: 12px; margin-top: 1px; }
+.mb-error { margin: 0; color: var(--color-accent); font-size: var(--text-sm); font-weight: 600; }
+
+.mb-list { display: flex; flex-direction: column; }
+
+.mb-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 64px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+// the whole row opens the book; the ✕ sits above it
+.mb-row-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.mb-row-text { flex: 1; min-width: 0; }
+.mb-row-title { font-size: var(--text-sm); font-weight: 700; line-height: 1.25; }
+.mb-row-chip { margin-top: 5px; }

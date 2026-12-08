@@ -16,7 +16,9 @@ interface Props {
 /** A message from the chat: author with a monogram, the text as a quote with a
  *  wine rule, «сохранено … · кем» under it. */
 export default function RecommendationCard({ rec, nameById, showAuthor = false }: Props) {
+  // no saver: written in the Mini App, where the bot posted it itself
   const savedBy = rec.saved_by_member_id != null ? nameById[rec.saved_by_member_id] : null
+  const viaApp = rec.saved_by_member_id == null
   const author = nameById[rec.author_member_id] ?? 'Участник'
   return (
     <article className="rcp-item">
@@ -32,7 +34,9 @@ export default function RecommendationCard({ rec, nameById, showAuthor = false }
       </header>
       <TelegramText className="rcp-text" text={rec.text} entities={rec.entities} />
       <footer className="rcp-foot">
-        сохранено {formatDate(rec.created_at)}{savedBy && <> · <span className="rcp-saver">{savedBy}</span></>}
+        сохранено {formatDate(rec.created_at)}
+        {savedBy && <> · <span className="rcp-saver">{savedBy}</span></>}
+        {viaApp && ' · через приложение'}
       </footer>
     </article>
   )

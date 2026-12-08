@@ -1,20 +1,15 @@
 import './BookPage.scss'
 import { useParams, Link } from 'react-router-dom'
 import { useBooks, useMembers, useAuthors, usePolls, usePollVotes, useAwardVotes, useAwardEvents, useMemberVisibility, usePageTitle } from '@/hooks'
-import { formatDate, formatDuration, pollRootAppearances, buildBookHistory, memberName, plural } from '@/utils'
+import { formatDate, formatDuration, pollRootAppearances, buildBookHistory, memberName, plural, BOOK_STATUS } from '@/utils'
 import NotFound from '@/components/layout/NotFound'
 import BookTimeline from '@/components/layout/BookTimeline'
 import Cover from '@/components/ui/Cover'
-import Chip, { type ChipTone } from '@/components/ui/Chip'
+import Chip from '@/components/ui/Chip'
 import Hatch from '@/components/ui/Hatch'
 import Icon from '@/components/ui/Icon'
 import RecButton from '@/components/ui/RecButton'
 
-const STATUS: Record<string, [string, ChipTone]> = {
-  read: ['Прочитана', 'read'],
-  to_read: ['В очереди', 'queue'],
-  removed: ['Выбыла', 'removed'],
-}
 
 export default function BookPage() {
   const { id } = useParams<{ id: string }>()
@@ -42,12 +37,12 @@ export default function BookPage() {
   const appearances = pollRootAppearances(bookId, pollVotes, polls)
   const award = awardVotes.find(v => v.book_id === bookId && v.is_winner)
 
-  usePageTitle(book ? `«${book.title}», ${author?.name} | ${STATUS[book.status][0]}` : booksLoaded ? 'Книга не найдена' : '')
+  usePageTitle(book ? `«${book.title}», ${author?.name} | ${BOOK_STATUS[book.status][0]}` : booksLoaded ? 'Книга не найдена' : '')
 
   // (nothing until the books have loaded, so an existing book never flashes "not found")
   if (!book) return booksLoaded ? <NotFound line="Я такой книги не знаю. Может, её ещё не добавили?" /> : null
 
-  const [statusLabel, tone] = STATUS[book.status]
+  const [statusLabel, tone] = BOOK_STATUS[book.status]
   const who = book.added_by_member_id === null ? null
     : memberVisibility === 'visible' && addedBy
       ? <Link to={`/members/${addedBy.id}`} className="member-link">{memberName(addedBy)}</Link>

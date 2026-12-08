@@ -53,6 +53,12 @@ export function greetingName(user: WebAppUser | undefined): string | null {
   return user?.username ? `@${user.username}` : null
 }
 
+/** How the bot names the member in its chat posts: @username, else the first name */
+export function chatName(user: WebAppUser | undefined): string | null {
+  if (user?.username) return `@${user.username}`
+  return user?.first_name?.trim() || null
+}
+
 // The club lives on Moscow time — the bot announces meetings and deadlines in it
 const MSK = 'Europe/Moscow'
 

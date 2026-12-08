@@ -4,11 +4,14 @@ import { telegramWebApp } from '@/utils'
 
 /**
  * Inside the Mini App a page has no browser back: Telegram's own back button
- * stands in for it on every screen but the app's home (/app). Does nothing on
- * the plain site.
+ * stands in for it on every screen but the app's home (/app): a step back in
+ * history, or where the screen's location state says (`backTo`). Does nothing
+ * on the plain site.
  */
 export default function TelegramBackButton() {
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
+  // a screen can name where back leads, e.g. home after a finished flow
+  const backTo = (state as { backTo?: string } | null)?.backTo
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -20,6 +23,7 @@ export default function TelegramBackButton() {
     }
     // a link opened straight into a page has no history in this tab: back goes home
     const back = () => {
+      if (backTo) return navigate(backTo)
       const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0
       if (idx > 0) navigate(-1)
       else navigate('/app')
@@ -27,7 +31,7 @@ export default function TelegramBackButton() {
     button.onClick(back)
     button.show()
     return () => button.offClick(back)
-  }, [pathname, navigate])
+  }, [pathname, backTo, navigate])
 
   return null
 }

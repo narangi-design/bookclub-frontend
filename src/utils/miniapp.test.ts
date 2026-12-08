@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDayMonth, formatMeetingTime, greetingName } from './miniapp'
+import { chatName, formatDayMonth, formatMeetingTime, greetingName } from './miniapp'
 
 describe('greetingName', () => {
   it('prefers the first name', () => {
@@ -31,5 +31,13 @@ describe('formatDayMonth', () => {
   it('drops the year, on Moscow time', () => {
     expect(formatDayMonth('2027-01-08T20:59:00Z')).toBe('8 января')
     expect(formatDayMonth('2027-01-08T21:30:00Z')).toBe('9 января')
+  })
+})
+
+describe('chatName', () => {
+  it('is the @nick, else the first name, as the bot posts it', () => {
+    expect(chatName({ id: 1, first_name: 'Даша', username: 'narangi' })).toBe('@narangi')
+    expect(chatName({ id: 1, first_name: 'Даша' })).toBe('Даша')
+    expect(chatName(undefined)).toBeNull()
   })
 })
