@@ -1,7 +1,7 @@
 import './CurrentBook.scss'
 import { Link } from 'react-router-dom'
 import type { Book, Member, MemberVisibility } from '@/types'
-import { formatDate, memberName } from '@/utils'
+import { CHOSEN_LABEL, chosenWithoutPoll, formatDate, memberName } from '@/utils'
 import Hatch from '@/components/ui/Hatch'
 import RecButton from '@/components/ui/RecButton'
 
@@ -18,6 +18,7 @@ interface Props {
  *  written in by hand, a «ВЫБРАНА» stamp and the cover taped on. */
 export default function CurrentBook({ book, authorName, addedByMember, memberVisibility, number }: Props) {
   const stamp = book.elected_at ? formatDate(book.elected_at).replace(/\./g, '').toUpperCase() : null
+  const chosen = chosenWithoutPoll(book)
   const who = book.added_by_member_id === null
     ? null
     : memberVisibility === 'visible' && addedByMember
@@ -47,8 +48,8 @@ export default function CurrentBook({ book, authorName, addedByMember, memberVis
         {book.discussion_url && <div className="fm-rec"><RecButton url={book.discussion_url} /></div>}
 
         {stamp && (
-          <div className="fm-stamp" aria-label={`Выбрана ${formatDate(book.elected_at!)}`}>
-            <div>Выбрана<br /><span>{stamp}</span></div>
+          <div className="fm-stamp" aria-label={`Выбрана ${formatDate(book.elected_at!)}${chosen ? `, ${CHOSEN_LABEL[chosen].short}` : ''}`}>
+            <div>Выбрана<br /><span>{stamp}</span>{chosen && <small>{CHOSEN_LABEL[chosen].short}</small>}</div>
           </div>
         )}
         <div className="fm-cover">

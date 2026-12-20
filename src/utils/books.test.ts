@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildBookHistory, booksAddedByMonth, avgDaysToElect, firstElectedAt, queueYears } from './books'
+import { buildBookHistory, booksAddedByMonth, avgDaysToElect, firstElectedAt, queueYears, chosenWithoutPoll } from './books'
 import { makeBook, makePoll, makeVote, makeAwardVote } from './testFixtures'
 
 describe('avgDaysToElect', () => {
@@ -86,6 +86,28 @@ describe('buildBookHistory', () => {
     expect(events[1].session_id).toBe(20)
   })
 
+  it('adds a "chosen" event for a book chosen out of turn', () => {
+    const book = makeBook({ id: 1, title: 'Вне очереди', status: 'read', added_at: '2022-01-01', elected_at: '2022-06-01', elected_method: 'decision' })
+    expect(buildBookHistory(book, [], [], [], [])).toEqual([
+      { type: 'chosen', date: '2022-06-01', method: 'decision' },
+      { type: 'added', date: '2022-01-01', added_by_member_id: null },
+    ])
+  })
+
+  it('puts the choice after a tie above that same-day poll', () => {
+    const book = makeBook({ id: 1, title: 'Ничья', status: 'read', added_at: '2022-01-01', elected_at: '2022-02-01', elected_poll_id: 10, elected_method: 'tiebreak' })
+    const polls = [makePoll({ id: 10, date: '2022-02-01' })]
+    const votes = [makeVote(1, 10, 1, 4), makeVote(2, 10, 2, 4)]
+    const events = buildBookHistory(book, polls, votes, [], [])
+    expect(events.map(e => e.type)).toEqual(['chosen', 'poll', 'added'])
+    expect(events[1]).toMatchObject({ is_win: false })
+  })
+
+  it('adds no "chosen" event for a poll winner', () => {
+    const book = makeBook({ id: 1, title: 'Победа', status: 'read', elected_at: '2022-02-01', elected_poll_id: 10, elected_method: 'poll' })
+    expect(buildBookHistory(book, [], [], [], []).map(e => e.type)).toEqual(['added'])
+  })
+
   it('puts "removed" first for a removed book', () => {
     const book = makeBook({ id: 1, title: 'Gone', status: 'removed', added_at: '2022-01-01' })
     const events = buildBookHistory(book, [], [], [], [])
@@ -126,5 +148,14 @@ describe('queueYears', () => {
 
   it('null without any read book', () => {
     expect(queueYears([queued(1)])).toBeNull()
+  })
+})
+
+describe('chosenWithoutPoll', () => {
+  it('names how a book was chosen when it was not a poll win', () => {
+    expect(chosenWithoutPoll(makeBook({ id: 1, title: 'A', elected_at: '2024-01-01', elected_method: 'decision' }))).toBe('decision')
+    expect(chosenWithoutPoll(makeBook({ id: 1, title: 'A', elected_at: '2024-01-01', elected_method: 'tiebreak' }))).toBe('tiebreak')
+    expect(chosenWithoutPoll(makeBook({ id: 1, title: 'A', elected_at: '2024-01-01', elected_method: 'poll' }))).toBeNull()
+    expect(chosenWithoutPoll(makeBook({ id: 1, title: 'A' }))).toBeNull()
   })
 })

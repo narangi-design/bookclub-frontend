@@ -149,7 +149,8 @@ export function luckyBooks(
   const stage1 = polls.filter(p => p.parent_poll_id == null).sort((a, b) => a.date.localeCompare(b.date))
   return books
     .filter(b => {
-      if (b.status !== 'read' || b.elected_poll_id == null || !b.added_at || !sessions.has(b.id)) return false
+      // a 'tiebreak' book links its tied poll, but nobody won that one
+      if (b.status !== 'read' || b.elected_poll_id == null || b.elected_method === 'tiebreak' || !b.added_at || !sessions.has(b.id)) return false
       const next = stage1.find(p => p.date >= b.added_at!)
       const won = pollById.get(b.elected_poll_id)
       return next != null && won != null && (won.parent_poll_id ?? won.id) === next.id

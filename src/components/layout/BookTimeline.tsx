@@ -2,7 +2,7 @@ import './BookTimeline.scss'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Book, BookHistoryEvent, Member, MemberVisibility, PollVote } from '@/types'
-import { formatDate, memberName, plural, pollVotesToEntries } from '@/utils'
+import { CHOSEN_LABEL, formatDate, memberName, plural, pollVotesToEntries } from '@/utils'
 import Hatch from '@/components/ui/Hatch'
 import Icon from '@/components/ui/Icon'
 import Spark from '@/components/ui/Spark'
@@ -18,7 +18,8 @@ interface Props {
 }
 
 /** A book's history as a ribbon: newest first, a cut-square node per event —
- *  white: a lost poll, wine: the win, gold: book of the year, green: added. */
+ *  white: a lost poll, wine: the win (or a choice without one), gold: book
+ *  of the year, green: added. */
 export default function BookTimeline({ bookId, events, bookById, authorById, memberById, memberVisibility }: Props) {
   if (events.length === 0) return null
   return (
@@ -35,10 +36,14 @@ function eventKey(event: BookHistoryEvent): string {
   switch (event.type) {
     case 'poll': return `poll-${event.session_id}`
     case 'award': return `award-${event.year}`
+    case 'chosen': return 'chosen'
     case 'added': return 'added'
     case 'removed': return 'removed'
   }
 }
+
+/** Several books share the top (non-zero) score — a tie nothing settled in the poll itself */
+const isTie = (byVotes: PollVote[]) => byVotes.length > 1 && byVotes[0].votes_count > 0 && byVotes[1].votes_count === byVotes[0].votes_count
 
 const votesWord = (n: number) => `${n} ${plural(n, ['голос', 'голоса', 'голосов'])}`
 
@@ -67,6 +72,8 @@ function TimelineNode({ bookId, event, bookById, authorById, memberById, memberV
   )
 
   if (event.type === 'removed') return shell('removed', null, 'Выбыла из очереди')
+
+  if (event.type === 'chosen') return shell('win', event.date, CHOSEN_LABEL[event.method].full)
 
   if (event.type === 'added') {
     const addedBy = event.added_by_member_id != null ? memberById[event.added_by_member_id] : null
@@ -99,7 +106,7 @@ function TimelineNode({ bookId, event, bookById, authorById, memberById, memberV
 
   const text = event.is_win
     ? <><Spark size={12} />Победа{event.stage2 ? ' во втором туре' : ''} — {votesWord(mine)}{decisivePoll.total_voters ? ` из ${decisivePoll.total_voters}` : ''}</>
-    : <>Голосование — {votesWord(mine)}{winner ? <>, клуб выбрал «{winner.title}»</> : ', без победителя'}</>
+    : <>Голосование — {votesWord(mine)}{winner ? <>, клуб выбрал «{winner.title}»</> : isTie(decisive) ? ', ничья' : ', без победителя'}</>
 
   return shell(event.is_win ? 'win' : 'poll', event.date, text, (
     <VoteRounds limit={6} rounds={[

@@ -1,7 +1,7 @@
 import './BookPage.scss'
 import { useParams, Link } from 'react-router-dom'
 import { useBooks, useMembers, useAuthors, usePolls, usePollVotes, useAwardVotes, useAwardEvents, useMemberVisibility, usePageTitle } from '@/hooks'
-import { formatDate, formatDuration, pollRootAppearances, buildBookHistory, memberName, plural, BOOK_STATUS } from '@/utils'
+import { formatDate, formatDuration, pollRootAppearances, buildBookHistory, memberName, plural, BOOK_STATUS, CHOSEN_LABEL, chosenWithoutPoll } from '@/utils'
 import NotFound from '@/components/layout/NotFound'
 import BookTimeline from '@/components/layout/BookTimeline'
 import Cover from '@/components/ui/Cover'
@@ -43,6 +43,7 @@ export default function BookPage() {
   if (!book) return booksLoaded ? <NotFound line="Я такой книги не знаю. Может, её ещё не добавили?" /> : null
 
   const [statusLabel, tone] = BOOK_STATUS[book.status]
+  const chosen = chosenWithoutPoll(book)
   const who = book.added_by_member_id === null ? null
     : memberVisibility === 'visible' && addedBy
       ? <Link to={`/members/${addedBy.id}`} className="member-link">{memberName(addedBy)}</Link>
@@ -50,7 +51,7 @@ export default function BookPage() {
 
   const facts: [string, React.ReactNode][] = [
     ...(book.added_at ? [['В списке с', formatDate(book.added_at)] as [string, React.ReactNode]] : []),
-    ...(book.elected_at ? [['Выбрана', formatDate(book.elected_at)] as [string, React.ReactNode]] : []),
+    ...(book.elected_at ? [['Выбрана', formatDate(book.elected_at) + (chosen ? ` · ${CHOSEN_LABEL[chosen].short}` : '')] as [string, React.ReactNode]] : []),
     ['Голосований', appearances],
     ...(who ? [['В списке благодаря', who] as [string, React.ReactNode]] : []),
   ]

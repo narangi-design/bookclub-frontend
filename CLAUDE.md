@@ -61,6 +61,10 @@ Telegram login has two paths into the same `/api/auth/telegram-login` flow, both
 
 All charts go through Recharts, centralized in [src/components/charts/index.tsx](src/components/charts/index.tsx): shared color palette (`diagramColors`, in [theme.ts](src/components/charts/theme.ts) next to it), tooltip style (`TT_STYLE`), and axis/grid presets (`TICK`, `GRID_V/H`, `AXIS`, ...) live at the top of that file — reuse them instead of restyling per-chart so all charts stay visually consistent. Only the charts actually on a page live there (`HBarChart`, `SimpleLineChart`, `GroupedBarChart`) — unused ones were removed, add a new one when a page needs it.
 
+### Books chosen without a poll win
+
+`Book.elected_method`: `poll`, `decision` («Выбор вне очереди», the bot's `/choose`) or `tiebreak` («Выбор после ничьей» — picked by the club out of a tie; `elected_poll_id` points at the tied poll, which has no winner). `chosenWithoutPoll` / `CHOSEN_LABEL` in `utils/books.ts` are the one place for it: a `chosen` event in the book's history, the short form after «Выбрана» (формуляр stamp, book page), out-of-turn rows between the polls on `/polls` (`ChoiceRow`) and the tie's pick on its poll row. Poll stats must keep a `tiebreak` book out of «won the poll» (see `luckyBooks`).
+
 ### Poll structure (two-stage runoffs)
 
 A `Poll` has `stage` (1 or 2) and `parent_poll_id` (null for stage 1, pointing at the stage-1 poll for a stage-2 runoff). The frontend joins these client-side — there's no backend join: a two-round poll is displayed as one session on `/polls`, and the winner is read from the runoff's `winner_book_id` if present, else the stage-1 poll's. `pollSessions` in `utils/polls.ts` pairs each first round with its runoff, and `sessionVoters` counts a session's voters as the larger of its two rounds (voters can't be matched across rounds) — use them rather than re-joining; see also `topRunnerUps`.

@@ -19,12 +19,16 @@ export interface Book {
   added_by_member_id: number | null
   added_at: string | null        // ISO date string
   status: 'to_read' | 'read' | 'removed'
-  elected_poll_id: number | null
+  elected_poll_id: number | null  // the poll it won — or, for 'tiebreak', the tied poll (which has no winner)
   elected_at: string | null      // ISO date string
+  /** poll: won a poll; decision: «выбор вне очереди» (bot /choose); tiebreak: «выбор после ничьей» — picked by the club out of a tie */
+  elected_method?: ElectedMethod | null
   annotation?: string | null
   discussion_url?: string | null
   cover_url?: string | null
 }
+
+export type ElectedMethod = 'poll' | 'decision' | 'tiebreak'
 
 export interface Poll {
   id: number
@@ -44,6 +48,7 @@ export interface ClubStatus {
     author_name: string | null
     elected_at: string
     elected_poll_id: number | null
+    elected_method: ElectedMethod | null
   } | null
   /** choosing: a poll after the current book is still open; unknown: a later poll ended without a winner, or nothing elected yet */
   state: 'reading' | 'choosing' | 'unknown'
@@ -129,6 +134,13 @@ export interface BookHistoryAddedEvent {
   added_by_member_id: number | null
 }
 
+/** A book chosen without a poll win: out of turn, or by the club out of a tie */
+export interface BookHistoryChosenEvent {
+  type: 'chosen'
+  date: string              // ISO date string, elected_at
+  method: 'decision' | 'tiebreak'
+}
+
 export interface BookHistoryRemovedEvent {
   type: 'removed'
 }
@@ -138,6 +150,7 @@ export type BookHistoryEvent =
   | BookHistoryRemovedEvent
   | BookHistoryAwardEvent
   | BookHistoryPollEvent
+  | BookHistoryChosenEvent
   | BookHistoryAddedEvent
 
 /** Telegram MessageEntity as stored by the bot — offsets are UTF-16 code units, same as JS strings */

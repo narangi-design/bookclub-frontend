@@ -64,6 +64,12 @@ export function buildBookHistory(
     })
   }
 
+  const chosen = chosenWithoutPoll(book)
+  if (chosen) {
+    // first in, so the stable sort keeps it above a poll of the same day (the tie it settled)
+    dated.unshift({ event: { type: 'chosen', date: book.elected_at!, method: chosen }, sortDate: book.elected_at! })
+  }
+
   dated.sort((a, b) => (a.sortDate < b.sortDate ? 1 : a.sortDate > b.sortDate ? -1 : 0))
   const events = dated.map(d => d.event)
 
@@ -74,6 +80,20 @@ export function buildBookHistory(
   events.push({ type: 'added', date: book.added_at, added_by_member_id: book.added_by_member_id })
 
   return events
+}
+
+/** How a book chosen without a poll win was chosen — null for a poll winner
+ *  (and a book not chosen at all). */
+export function chosenWithoutPoll(book: Book): 'decision' | 'tiebreak' | null {
+  if (!book.elected_at) return null
+  return book.elected_method === 'decision' || book.elected_method === 'tiebreak' ? book.elected_method : null
+}
+
+/** The words for it: `full` in the book's history and the polls table,
+ *  `short` after «Выбрана» (the формуляр's stamp, the book page). */
+export const CHOSEN_LABEL: Record<'decision' | 'tiebreak', { full: string; short: string }> = {
+  decision: { full: 'Выбор вне очереди', short: 'вне очереди' },
+  tiebreak: { full: 'Выбор после ничьей', short: 'после ничьей' },
 }
 
 /** Books added grouped by YYYY-MM for timeline */

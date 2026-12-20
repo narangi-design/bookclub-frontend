@@ -131,6 +131,11 @@ describe('lucky, unlucky and buried books', () => {
     expect(luckyBooks(books, polls, votes).map(b => b.id)).toEqual([1])
   })
 
+  it('luckyBooks: a book picked out of its first poll\'s tie didn\'t win it', () => {
+    const tied = makeBook({ id: 7, title: 'После ничьей', status: 'read', elected_poll_id: 2, elected_method: 'tiebreak', elected_at: '2023-02-12', added_at: '2023-01-25' })
+    expect(luckyBooks([...books, tied], polls, [...votes, makeVote(10, 2, 7, 5)]).map(b => b.id)).toEqual([1])
+  })
+
   it('unluckyBooks: never-elected books only, by sessions lost', () => {
     expect(unluckyBooks(books, polls, votes).map(x => [x.book.id, x.lost])).toEqual([[3, 3]])
   })
