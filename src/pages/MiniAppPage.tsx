@@ -14,7 +14,14 @@ import StoneScreen from '@/components/miniapp/StoneScreen'
 import stone from '@/assets/mascot/stone.webp'
 import stoneSweat from '@/assets/mascot/stone-sweat.webp'
 
-const SDK_URL = 'https://telegram.org/js/telegram-web-app.js'
+// Our copy of https://telegram.org/js/telegram-web-app.js (public/): a member
+// behind a proxy that can't reach telegram.org must still get in. Refresh it
+// now and then from that URL.
+const SDK_URL = '/telegram-web-app.js'
+// Telegram puts the launch data in the URL itself — so we know we're inside it
+// even if the SDK never arrives
+const LAUNCHED_BY_TELEGRAM = location.hash.includes('tgWebAppData')
+const SDK_TIMEOUT_MS = 10000
 const CREAM = '#FAF7F2'
 // Telegram's loading screen stays at most this long, even if the home's data is slow
 const READY_CAP_MS = 3000
@@ -29,6 +36,7 @@ function loadTelegramSdk(): Promise<TelegramWebApp | null> {
     script.src = SDK_URL
     script.onload = () => resolve(window.Telegram?.WebApp ?? null)
     script.onerror = () => resolve(null)
+    setTimeout(() => resolve(window.Telegram?.WebApp ?? null), SDK_TIMEOUT_MS) // never hang on a blank screen
     document.head.appendChild(script)
   })
   return sdk
@@ -62,7 +70,11 @@ export default function MiniAppPage() {
     const finish = (s: State) => { outcome = s; setState(s) }
 
     loadTelegramSdk().then(async app => {
-      if (!app?.initData) return finish({ kind: 'outside' })
+      if (!app?.initData) {
+        return LAUNCHED_BY_TELEGRAM
+          ? setState({ kind: 'error', detail: 'Не получилось загрузиться — похоже, мешает сеть или прокси' })
+          : finish({ kind: 'outside' })
+      }
       // ready() comes later — Telegram keeps its own loading screen until the
       // first screen has its content (MiniAppHome), or the cap below
       setTimeout(() => app.ready(), READY_CAP_MS)
